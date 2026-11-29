@@ -24,7 +24,7 @@
  * rather than leaving the installed app stuck on an old version.
  */
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v5";
 const CACHE_NAME = "flag-game-cache-" + CACHE_VERSION;
 
 // Same-origin files that make up the installable "app shell". Paths are
@@ -81,6 +81,17 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Shown only if the game has genuinely never been downloaded to this device
+// and there is no connection - a clear message instead of a browser error.
+function offlineFallbackResponse() {
+  const html = "<!doctype html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+    "<title>Flag Game - offline</title>" +
+    "<body style='margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a1e2c;color:#f5efe0;font-family:-apple-system,system-ui,sans-serif;text-align:center;padding:24px'>" +
+    "<div><h1 style='color:#e0bd4e'>You're offline</h1>" +
+    "<p>Flag Game hasn't been saved on this device yet.<br>Connect to the internet and open it once - after that it works offline.</p></div>";
+  return new Response(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+
 function isNavigationOrHtmlRequest(request) {
   if (request.mode === "navigate") return true;
   const url = new URL(request.url);
@@ -114,7 +125,11 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           return networkResponse;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html")))
+        .catch(() =>
+          caches.match(request)
+            .then((cached) => cached || caches.match("./index.html"))
+            .then((cached) => cached || offlineFallbackResponse())
+        )
     );
     return;
   }
@@ -136,7 +151,7 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => undefined);
 
-      return cached || networkFetch;
+      return cached || networkFetch.then((res) => res || Response.error());
     })
   );
 });
