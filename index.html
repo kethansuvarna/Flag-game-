@@ -46,8 +46,8 @@
   html, body {
     margin: 0;
     padding: 0;
-    height: 100%;
-    min-height: 100dvh;
+    min-height: 100vh;
+    min-height: 100svh; /* small viewport = the screen with Safari's toolbars showing, so nothing is hidden behind them */
     background: var(--ocean-deep);
     color: var(--cream);
     font-family: "Work Sans", sans-serif;
@@ -56,7 +56,7 @@
   }
 
   #app {
-    min-height: 100%;
+    min-height: 100vh; min-height: 100svh;
     display: flex;
     flex-direction: column;
   }
@@ -346,18 +346,22 @@
   #globe-svg { background: radial-gradient(circle at 50% 42%, var(--ocean) 0%, var(--ocean-deep) 72%); cursor: grab; }
   #globe-svg:active { cursor: grabbing; }
   .globe-sphere-bg { fill: var(--ocean); stroke: var(--brass); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-  #globe-svg path.country { fill: var(--parchment-dim); stroke: var(--ocean); stroke-width: 0.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+  #globe-svg path.country { fill: var(--parchment-dim); stroke: var(--ocean); stroke-width: 0.5; cursor: pointer; }
   #globe-svg path.country:hover { fill: var(--parchment); }
 
   #map-svg path.country {
     fill: var(--parchment-dim);
     stroke: var(--ocean);
-    stroke-width: 0.5;
-    vector-effect: non-scaling-stroke;
+    stroke-width: var(--bw, 0.5px); /* kept ~0.5 screen px by JS once a zoom settles (much cheaper than non-scaling-stroke) */
     transition: fill 0.25s ease;
     cursor: pointer;
   }
   #map-svg path.country:hover { fill: var(--parchment); }
+  /* while the map is being dragged / zoomed, skip the thin border lines and anti-aliasing: much cheaper to draw */
+  #map-svg:not(.mesh).moving path.country { stroke: none; shape-rendering: optimizeSpeed; transition: none; } /* only used if the border layer is unavailable */
+  /* country borders are one single line layer on top of the countries: it stays visible while zooming and is cheap to draw */
+  #map-svg.mesh path.country { stroke: none; }
+  #map-svg .borders { fill: none; stroke: var(--ocean); stroke-width: var(--bw, 0.5px); stroke-linejoin: bevel; stroke-linecap: butt; pointer-events: none; }
 
   #map-svg .guess-correct, #globe-svg .guess-correct { fill: var(--correct) !important; }
   #map-svg .tier-border, #globe-svg .tier-border { fill: var(--tier-border) !important; }
@@ -753,6 +757,26 @@
   .end-buttons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
   .secondary-btn { background: transparent; color: var(--ink); border: 2px solid var(--brass); }
   .secondary-btn:hover { background: rgba(201,162,39,0.22); }
+
+  /* ---------- PHONE LAYOUT: flag + map together on one screen (also with Safari's toolbars showing) ---------- */
+  @media (max-width: 859px) {
+    header { padding-top: calc(5px + env(safe-area-inset-top, 0px)); padding-bottom: 5px; }
+    .score-badge { padding: 3px 12px; min-width: 78px; }
+    .score-badge .score-label { margin-bottom: 0; }
+    .view-toggle-btn { padding: 6px 10px; }
+    main { gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+    .panel { padding: 7px 9px 8px; }
+    .legend { margin-bottom: 3px; padding-bottom: 3px; }
+    .attempt-row { margin: 6px 0 3px; }
+    .instructions { min-height: 38px; font-size: 13.5px; line-height: 1.35; margin-top: 0; } /* always 2 lines tall, so the layout never jumps */
+    .action-row { margin-top: 5px; }
+    .action-row button { padding: 9px 22px; }
+    .hint-box { margin-top: 6px; padding: 6px 9px; font-size: 12.5px; line-height: 1.4; }
+  }
+  @media (max-width: 859px) and (max-height: 800px) {
+    .flag-stage { aspect-ratio: auto; height: 80px; }
+    .flag-emoji { font-size: 68px; }
+  }
 </style>
 </head>
 <body>
@@ -1335,7 +1359,7 @@
 
   const MODE_NOTES = {
     classic: "Wrong guesses light up in a heat-map colour. 1st miss reveals the continent and a fun fact; 2nd miss reveals the capital and national dish.",
-    capital: "Name the flag, then find its capital in 3 tries (1st miss: where it is; 2nd miss: a fact and its population). Capitals stay hidden while you guess flags, and a country only counts when both are right."
+    capital: "Name the flag, then find its capital in 3 tries (1st miss: a fact and its population; 2nd miss: where it is). Capitals stay hidden while you guess flags, and a country only counts when both are right."
   };
   function setGameMode(mode){
     gameMode = mode === "capital" ? "capital" : "classic";
@@ -1582,6 +1606,7 @@
   /* ============ MAP SETUP (draggable + zoomable) ============ */
   const svg = d3.select("#map-svg");
   const mapWrapEl = document.querySelector(".map-wrap");
+  const footerEl = document.querySelector("footer");
   const zoomLayer = svg.append("g").attr("id", "zoom-layer");
   let pathsSel = null;
   let markerGroups = null;
@@ -1589,6 +1614,20 @@
   let projection = d3.geoNaturalEarth1();
   let pathGen = d3.geoPath(projection);
   let geoData = null;
+  let bordersGeo = null, bordersLiteGeo = null; // all country borders as one line layer (+ a lighter copy used while moving)
+  let bordersFullD = null, bordersLiteD = null;
+  function thinLines(geo, step){
+    return { type: "MultiLineString", coordinates: geo.coordinates.map((ln) => {
+      if (ln.length <= step * 2) return ln;
+      const out = []; for (let i = 0; i < ln.length; i += step) out.push(ln[i]);
+      if (out[out.length - 1] !== ln[ln.length - 1]) out.push(ln[ln.length - 1]);
+      return out;
+    }) };
+  }
+  function setBordersDetail(lite){ // the border line stays visible while moving; it is just drawn with fewer points
+    if (!bordersFullD || !bordersLiteD) return;
+    svg.selectAll("path.borders").attr("d", lite ? bordersLiteD : bordersFullD);
+  }
   let mapW = 960, mapH = 500;
 
   // 2D map vs 3D globe view state (declared up here so every function that
@@ -1604,6 +1643,24 @@
   let globeRotation = [0, 0, 0];
   let globeLastTransform = d3.zoomIdentity;
   let globeW = 960, globeH = 500;
+
+  // Make the map fill whatever is left of the screen under the flag panel, so the flag and the map can be seen together.
+  // Uses the SMALL viewport (the screen with Safari's toolbars showing). Set once per screen size - never when a panel opens,
+  // because changing the map's size would reset the zoom.
+  function fitMapHeight(){
+    if (window.matchMedia("(min-width: 860px)").matches){ mapWrapEl.style.height = ""; mapWrapEl.style.aspectRatio = ""; return; }
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+    document.body.appendChild(probe);
+    const svh = probe.getBoundingClientRect().height || window.innerHeight;
+    probe.remove();
+    const rect = mapWrapEl.getBoundingClientRect();
+    const top = rect.top + window.scrollY;
+    const footerH = footerEl ? footerEl.getBoundingClientRect().height : 0;
+    const room = Math.floor(svh - top - footerH - 8);
+    mapWrapEl.style.aspectRatio = "auto";
+    mapWrapEl.style.height = Math.max(250, Math.min(room, Math.round(rect.width * 1.6))) + "px";
+  }
 
   function measureMapWrap(){
     const rect = mapWrapEl.getBoundingClientRect();
@@ -1638,6 +1695,39 @@
     return Math.round(centerLocalX / mapW) * mapW;
   }
 
+  // Keep every zoom/pan event cheap. Marker sizes and the scale bar are refreshed at most once per
+  // animation frame, and the thin border lines are hidden while the map is moving (restored when it settles).
+  let zoomExtrasQueued = false, zoomExtrasK = 1, lastExtrasK = 0, lastExtrasMarkers = null, mapMoving = false, mapMovingTimer = null;
+  function applyZoomExtras(){
+    zoomExtrasQueued = false;
+    const k = zoomExtrasK;
+    if (markerGroups && (k !== lastExtrasK || markerGroups !== lastExtrasMarkers)){
+      lastExtrasK = k; lastExtrasMarkers = markerGroups;
+      markerGroups.select("circle:nth-child(1)").attr("r", function(c){ return (markerRadiusAtZoom(c.iso, k) + (c.iso === 798 ? 26 : 12)) / k; });
+      markerGroups.select(".marker-dot").attr("r", function(c){ return markerRadiusAtZoom(c.iso, k) / k; });
+    }
+    if (svg.node().classList.contains("mesh")) svg.node().style.setProperty("--bw", (0.5 / k) + "px"); // keeps borders ~0.5px at every zoom, every frame (one layer only = cheap)
+    updateScaleBar(k);
+  }
+  function scheduleZoomExtras(k){
+    zoomExtrasK = k;
+    if (!zoomExtrasQueued){ zoomExtrasQueued = true; requestAnimationFrame(applyZoomExtras); }
+  }
+  let mapLastMove = 0;
+  function settleMap(){
+    if (performance.now() - mapLastMove < 140){ mapMovingTimer = setTimeout(settleMap, 160); return; }
+    mapMoving = false;
+    svg.classed("moving", false);
+    setBordersDetail(false);
+    svg.node().style.setProperty("--bw", (0.5 / (currentTransform ? currentTransform.k : 1)) + "px");
+  }
+  function markMapMoving(){
+    mapLastMove = performance.now();
+    if (!mapMoving){ mapMoving = true; svg.classed("moving", true); setBordersDetail(true); }
+    clearTimeout(mapMovingTimer);
+    mapMovingTimer = setTimeout(settleMap, 160);
+  }
+
   const zoomBehavior = d3.zoom()
     .scaleExtent([1, 3000])
     .on("zoom", (event) => {
@@ -1656,12 +1746,9 @@
       }
 
       currentTransform = t;
-      zoomLayer.attr("transform", t);
-      if (markerGroups) {
-        markerGroups.select("circle:nth-child(1)").attr("r", function(c){ return (markerRadiusAtZoom(c.iso, k) + (c.iso === 798 ? 26 : 12)) / k; });
-        markerGroups.select(".marker-dot").attr("r", function(c){ return markerRadiusAtZoom(c.iso, k) / k; });
-      }
-      updateScaleBar(k);
+      zoomLayer.attr("transform", t);   // the only work done on every event
+      markMapMoving();
+      scheduleZoomExtras(k);
     });
 
   svg.call(zoomBehavior);
@@ -1795,8 +1882,65 @@
     globeMarkerGroups.style("display", (c) => isFrontFacing(c.lon, c.lat) ? null : "none");
   }
 
+  // Drawing every outline of the whole world on every drag/zoom event was what made the globe slow. Now:
+  // countries facing away are skipped, a lighter outline is drawn while moving (the full one when it settles),
+  // and the globe is redrawn at most once per animation frame.
+  let globeMoving = false, globeMoveTimer = null, globeRedrawQueued = false, globePrecisionNow = 0.707, globeLastEvent = 0; /* starts at the default; redrawGlobe sets what it wants */
+  function armGlobeSettle(){ // switch back to full detail once the globe has really stopped (a slow frame must not fool this)
+    clearTimeout(globeMoveTimer);
+    globeMoveTimer = setTimeout(() => {
+      if (performance.now() - globeLastEvent < 150){ armGlobeSettle(); return; }
+      globeMoving = false; globeSvg.classed("moving", false); scheduleGlobeRedraw();
+    }, 200);
+  }
+  function prepareGlobeLite(f){
+    const g = f.geometry, thin = (ring) => {
+      const n = ring.length, step = n >= 200 ? 8 : n >= 48 ? 4 : n >= 24 ? 2 : 1;
+      if (step === 1) return ring;
+      const out = []; for (let i = 0; i < n; i += step) out.push(ring[i]);
+      if (out[out.length - 1] !== ring[ring.length - 1]) out.push(ring[ring.length - 1]);
+      return out;
+    };
+    let lite = g;
+    if (g.type === "Polygon") lite = { type: "Polygon", coordinates: g.coordinates.map(thin) };
+    else if (g.type === "MultiPolygon") lite = { type: "MultiPolygon", coordinates: g.coordinates.map((p) => p.map(thin)) };
+    f._liteF = { type: "Feature", geometry: lite };
+    const c = d3.geoCentroid(f); let r = 0;
+    (g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []).forEach((poly) => poly.forEach((ring) => {
+      for (let i = 0; i < ring.length; i += 2){ const d = d3.geoDistance(c, ring[i]); if (d > r) r = d; }
+    }));
+    f._ctr = c; f._rad = r + 0.04;
+  }
+  function scheduleGlobeRedraw(){
+    if (globeRedrawQueued) return;
+    globeRedrawQueued = true;
+    requestAnimationFrame(() => {
+      globeRedrawQueued = false;
+      const k = globeLastTransform ? globeLastTransform.k : 1;
+      redrawGlobe();
+      if (globeMarkerGroups){
+        globeMarkerGroups.select("circle:nth-child(1)").attr("r", function(c){ return markerRadiusAtZoom(c.iso, k) + (c.iso === 798 ? 26 : 12); });
+        globeMarkerGroups.select(".marker-dot").attr("r", function(c){ return markerRadiusAtZoom(c.iso, k); });
+      }
+      updateGlobeScaleBar(k);
+    });
+  }
   function redrawGlobe(){
-    if (globePathsSel) globePathsSel.attr("d", globePathGen);
+    if (globePathsSel){
+      const want = globeMoving ? 0 : 1.2; // no smoothing while moving
+      if (want !== globePrecisionNow){ globePrecisionNow = want; globeProjection.precision(want); }
+      const ctr = [-globeRotation[0], -globeRotation[1]], lite = globeMoving;
+      // how far from the centre of the view anything can still be on screen (shrinks as you zoom in)
+      const reach = Math.min(Math.PI / 2, Math.asin(Math.min(1, (Math.hypot(globeW, globeH) / 2 + 24) / globeProjection.scale())));
+      globePathsSel.each(function(d){
+        if (d._ctr && d3.geoDistance(d._ctr, ctr) > reach + d._rad){
+          if (!this.__off){ this.__off = true; this.setAttribute("d", ""); }
+          return;
+        }
+        this.__off = false;
+        this.setAttribute("d", globePathGen(lite && d._liteF ? d._liteF : d) || "");
+      });
+    }
     globeZoomLayerG.selectAll(".globe-sphere-bg").attr("d", globePathGen);
     if (globeMarkerGroups){
       globeMarkerGroups.attr("transform", (c) => {
@@ -1820,6 +1964,7 @@
       .rotate(globeRotation)
       .clipAngle(90);
     globePathGen = d3.geoPath(globeProjection);
+    if (globePathGen.digits) globePathGen.digits(2); // shorter path text = faster to draw
 
     globeZoomLayerG.selectAll("*").remove();
 
@@ -1838,6 +1983,7 @@
       .attr("d", globePathGen)
       .attr("data-iso", (d) => d.resolvedIso)
       .on("click", function(event, d){ requestGuessConfirmation(d.resolvedIso); });
+    geoData.features.forEach((f) => { if (!f._liteF) prepareGlobeLite(f); });
 
     const presentIso = new Set(geoData.features.map((f) => f.resolvedIso).filter((iso) => byIso.has(iso)));
     const missing = COUNTRIES.filter((c) => !presentIso.has(c.iso));
@@ -1913,13 +2059,11 @@
         globeProjection.rotate(globeRotation);
       }
 
-      if (globeMarkerGroups){
-        globeMarkerGroups.select("circle:nth-child(1)").attr("r", function(c){ return markerRadiusAtZoom(c.iso, k) + (c.iso === 798 ? 26 : 12); });
-        globeMarkerGroups.select(".marker-dot").attr("r", function(c){ return markerRadiusAtZoom(c.iso, k); });
-      }
-      redrawGlobe();
-      updateGlobeScaleBar(k);
       globeLastTransform = t;
+      globeLastEvent = performance.now();
+      if (!globeMoving){ globeMoving = true; globeSvg.classed("moving", true); }
+      armGlobeSettle();
+      scheduleGlobeRedraw();
     });
 
   globeSvg.call(globeZoomBehavior);
@@ -2046,7 +2190,7 @@
 
   // Renders one full copy of the map (countries, small-nation markers, and
   // the date line) inside its own positioned wrapper group.
-  function renderWorldCopy(offsetX, missing){
+  function renderWorldCopy(offsetX, missing, bordersD){
     const copyG = zoomLayer.append("g")
       .attr("class", "world-copy")
       .attr("transform", "translate(" + offsetX + ",0)");
@@ -2059,6 +2203,8 @@
       .attr("d", pathGen)
       .attr("data-iso", d => d.resolvedIso)
       .on("click", function(event, d){ requestGuessConfirmation(d.resolvedIso); });
+
+    if (bordersD) copyG.append("path").attr("class", "borders").attr("d", bordersD);
 
     const mg = copyG.selectAll("g.marker")
       .data(missing)
@@ -2102,7 +2248,10 @@
     const presentIso = new Set(geoData.features.map(f => f.resolvedIso).filter(iso => byIso.has(iso)));
     const missing = COUNTRIES.filter(c => !presentIso.has(c.iso));
 
-    [-mapW, 0, mapW].forEach(offsetX => renderWorldCopy(offsetX, missing));
+    const bordersD = bordersGeo ? pathGen(bordersGeo) : null;
+    bordersFullD = bordersD; bordersLiteD = bordersLiteGeo ? pathGen(bordersLiteGeo) : null;
+    svg.classed("mesh", !!bordersD);
+    [-mapW, 0, mapW].forEach(offsetX => renderWorldCopy(offsetX, missing, bordersD));
 
     // These are broad, class-based selections within zoomLayer, so they
     // automatically span all three copies - every highlight/resize/click
@@ -2113,6 +2262,7 @@
   }
 
   function buildMap(){
+    fitMapHeight();
     const size = measureMapWrap();
     mapW = size.w; mapH = size.h;
     svg.attr("viewBox", "0 0 " + mapW + " " + mapH);
@@ -2184,6 +2334,7 @@
   }
 
   function refitAllViews(){
+    fitMapHeight();
     refitMap();
     refitGlobe();
   }
@@ -2200,6 +2351,7 @@
 
   d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json").then(world => {
     geoData = topojson.feature(world, world.objects.countries);
+    try { bordersGeo = topojson.mesh(world, world.objects.countries, (a, b) => a !== b); bordersLiteGeo = thinLines(bordersGeo, 8); } catch (e) { bordersGeo = null; bordersLiteGeo = null; }
     buildMap();
   }).catch(err => {
     mapStatus.textContent = "Map failed to load — check your internet connection.";
@@ -3126,15 +3278,15 @@
     if (capAttempt === 1){
       capAttempt = 2;
       capDots[1].classList.add("current");
-      capHints.push("<strong>📍 Location:</strong> " + (multi ? "One of the capitals still to find is " : "The capital is ") +
-        capitalLocationFragment(target, hintCap.lat, hintCap.lon) + ".");
+      const fact = hintCap.facts[Math.floor(Math.random() * hintCap.facts.length)];
+      capHints.push("<strong>💡 Hint" + (multi ? " (about one of the capitals still to find)" : "") + ":</strong> " + fact +
+        "<br><strong>👥 Population:</strong> " + hintCap.pop + ".");
       renderCapFeedback(msg);
     } else if (capAttempt === 2){
       capAttempt = 3;
       capDots[2].classList.add("current");
-      const fact = hintCap.facts[Math.floor(Math.random() * hintCap.facts.length)];
-      capHints.push("<strong>💡 Hint" + (multi ? " (about one of the capitals still to find)" : "") + ":</strong> " + fact +
-        "<br><strong>👥 Population:</strong> " + hintCap.pop + ".");
+      capHints.push("<strong>📍 Location:</strong> " + (multi ? "One of the capitals still to find is " : "The capital is ") +
+        capitalLocationFragment(target, hintCap.lat, hintCap.lon) + ".");
       renderCapFeedback(msg);
     } else {
       capActive = false;

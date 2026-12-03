@@ -24,7 +24,7 @@
  * rather than leaving the installed app stuck on an old version.
  */
 
-const CACHE_VERSION = "v5";
+const CACHE_VERSION = "v7";
 const CACHE_NAME = "flag-game-cache-" + CACHE_VERSION;
 
 // Same-origin files that make up the installable "app shell". Paths are

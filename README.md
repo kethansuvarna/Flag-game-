@@ -7,21 +7,21 @@
 
 `index.html` is the whole game: HTML, CSS and JavaScript in one file. You can also just double-click it to play in a browser. It needs an internet connection (it loads the map data and fonts from public CDNs).
 
-**Optional** (only for installing on an iPhone Home Screen and offline play): also upload `manifest.json`, `service-worker.js` and the `icons` folder to the same place. The game plays fine without them.
+**Optional** (only for installing on an iPhone Home Screen and offline play): also upload `manifest.json`, `service-worker.js` and the `icons` folder to the same place. The game plays fine without them. If you use them, upload `service-worker.js` too whenever you update `index.html` (this version is `v7`), so phones pick up the new game.
+
+`flag-game-upload.zip` contains exactly these files in the right layout. GitHub's web uploader does not unzip, so extract it first and upload the files.
 
 ## What the game does
 - **Classic** and **Capital mode** (pick on the start screen), **2D map** or **3D globe** (button, top-left), a **stopwatch**, and separate leaderboards per mode (score, then faster time).
-- **Capital mode:** name the flag, then its capital in 3 tries. Tap a city dot, type a name (dropdown suggestions), or browse the A-Z list. Picking a city asks **"Are you sure you want to lock in X?"** before it counts. Countries with several capitals (South Africa 3; Bolivia, Sri Lanka, Eswatini, Benin, Malaysia 2 each) need all of them, in any order, with 3 tries for each.
+- **Capital mode:** name the flag, then its capital in 3 tries. Tap a city dot, type a name (dropdown suggestions), or browse the A-Z list. Picking a city asks **"Are you sure you want to lock in X?"** before it counts. Hints: after the **1st wrong capital** you get a **fact about the capital and its population**; after the **2nd** you get **where it is** (e.g. "in the north-east of the country"); the 3rd ends the game. Countries with several capitals (South Africa 3; Bolivia, Sri Lanka, Eswatini, Benin, Malaysia 2 each) need all of them, in any order, with 3 tries for each.
 - After each country a popup shows the answers with a Flag | Capital toggle. In Capital mode it opens on the capital answers first.
 
 ## Changes in this version
-1. **City names are always shown** on the capital map (placed so they don't overlap), not only after tapping.
-2. **The dashed hint circle is removed.** After a wrong capital you still get the written location hint ("The capital is in the north-east of the country").
-3. **Small countries and islands are zoomed in tightly** so every city dot sits inside the country. City lists for island nations only use cities on the capital's own island. Maldives and Marshall Islands (scattered atolls only a few pixels wide) have no city dots: pick those by typing or from the list.
-4. This README and the files.
+1. **Country borders stay visible while you zoom and drag.** They are now one single line layer on top of the map (cheap to draw), kept about half a pixel wide at every zoom. While you are moving, a slightly lighter version of the line is drawn; the full detail returns when you stop.
+2. **Flag and map fit on one screen.** The page is sized to the screen with Safari's toolbars showing, so the bottom bar no longer covers the map and there is no blank space under the page. The header and flag panel are tighter on phones, and the map fills whatever is left (about 290-470 px tall on typical phones, instead of being cut off). Desktop layout is unchanged.
+   After a wrong guess the hint box appears above the map; on the smallest phones the lowest ~60-80 px of the map (southern ocean) then sits just below the screen edge, so scroll a little if you need it.
 
-## Updating later
-Change files, upload to GitHub, and (only if you use the optional app files) edit `CACHE_VERSION` in `service-worker.js` (now `v5`, next `v6`) so phones pick up the new version.
+Earlier updates: capital hints swapped (fact + population first, location on the later attempt); much smoother 2D and 3D maps; city names always shown on the capital map; the dashed hint circle removed; small countries and islands zoomed in so every city dot sits inside the country (Maldives and Marshall Islands have no city dots: scattered atolls only a few pixels wide, so pick those by typing or from the list).
 
 ## Shared leaderboard (optional)
 Leaderboards are saved per device by default. For one shared board, create a free Firebase Realtime Database, paste its four config values over the `YOUR_...` placeholders in `FIREBASE_CONFIG` near the top of the script in `index.html`, and use these rules:
@@ -31,6 +31,10 @@ Leaderboards are saved per device by default. For one shared board, create a fre
 ```
 
 ## What was tested, and what wasn't
-Tested in a real (Chromium) browser on the actual `index.html`: classic play, capital mode, names shown immediately, the lock-in popup, no dashed circle, capital-first popup, and the layout of the capital map for all 196 countries (dots inside the map, at least 18px apart, names not overlapping). For San Marino, São Tomé, Andorra, Liechtenstein, Malta, Seychelles, Cabo Verde, Comoros, Micronesia, Tonga, Antigua, Sri Lanka, Palau and Barbados every dot was inside the country's outline.
+Tested in a real (Chromium) browser on the actual `index.html`: classic play, capital mode (lock-in, several capitals, hint order, game over), 2D and 3D maps, stopwatch/leaderboard, and the capital-map layout for all 196 countries.
 
-**Not tested:** a real iPhone/Safari; and your real map outlines. My test environment had no internet, so tiny countries were stood in for by simplified shapes with their true bounding boxes. Please look at San Marino, São Tomé and Príncipe, Malta, Seychelles and Monaco on your phone and tell me if any dot still looks off. The city and population data were written from general knowledge, not looked up.
+**Speed:** measured with a stress-test map (about 120,000 outline points, similar to the real map) and the CPU slowed 4x to imitate a phone. Earlier version to now: 3D rotate 8 fps to about 38 fps; 2D zoom/pan 37-47 fps to about 45-52 fps, with borders now always visible (the test strokes every outline, about twice the real border length, so real speed should be a little better).
+
+**Layout:** checked at 390x664 (Safari with bars), 390x760, 360x640, 390x844 and 430x932: the page exactly fills the screen, nothing scrolls, there is no blank gap, and the flag and the whole map are visible together. Opening a panel does not resize the map or reset your zoom.
+
+**Not tested:** a real iPhone/Safari, so real-phone speed is not measured; and your real map outlines (no internet in my test environment). If it still feels slow on your phone, tell me which gesture (2D zoom, 2D drag, 3D) and I'll target that. The city and population data were written from general knowledge, not looked up.
