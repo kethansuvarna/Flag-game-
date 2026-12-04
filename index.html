@@ -877,7 +877,7 @@
     </div>
   </main>
 
-  <footer>Made for Louise · 196 countries · map via world-atlas</footer>
+  <footer>Made for Louise · 197 countries · map via world-atlas</footer>
 </div>
 
 <div class="overlay" id="start-overlay">
@@ -995,8 +995,8 @@
      lat/lon = approximate capital coordinates - used for map markers on
                very small countries AND as the proximity point for the
                wrong-guess heat-map distance calculation.
-     All 196 commonly recognised countries (193 UN members + Vatican City,
-     the State of Palestine, and Taiwan).
+     All 197 commonly recognised countries (193 UN members + Vatican City,
+     the State of Palestine, Taiwan, and Kosovo).
   */
   const COUNTRIES = [
     // ---------------- AFRICA (54) ----------------
@@ -1134,6 +1134,7 @@
     {iso:499, iso2:"me", name:"Montenegro", continent:"Europe", capital:"Podgorica", dish:"Njeguški Steak", capInfo:{"pop":"about 190,000","facts":["It is a modern city rebuilt after heavy bombing in World War II.","It lies where two rivers meet, near a large lake."],"cities":[["Nikšić",42.77,18.94],["Bar",42.09,19.1],["Budva",42.29,18.84],["Kotor",42.42,18.77]]}, flagFact:"Readopted in 2004, reviving a royal-era design used under its early 20th-century kingdom before Yugoslav unification.", facts:["Its name literally translates to 'black mountain.'", "Its coastline along the Adriatic Sea attracts many tourists.", "It became independent from a state union in 2006."], lat:42.44, lon:19.26},
     {iso:528, iso2:"nl", name:"Netherlands", continent:"Europe", capital:"Amsterdam", dish:"Stamppot", capInfo:{"pop":"about 920,000","facts":["It is built on canals lined with narrow gabled houses.","There are said to be more bicycles than residents."],"cities":[["Rotterdam",51.92,4.48],["The Hague",52.08,4.3],["Utrecht",52.09,5.12],["Eindhoven",51.44,5.47]]}, flagFact:"Evolved from a 16th-century orange-white-blue flag used during the revolt against Spanish rule, with orange later changed to red.", facts:["Roughly a quarter of it lies below sea level.", "It is famous for tulip fields and windmills.", "Its flood-control engineering is renowned worldwide."], lat:52.37, lon:4.90},
     {iso:807, iso2:"mk", name:"North Macedonia", continent:"Europe", capital:"Skopje", dish:"Tavče Gravče", capInfo:{"pop":"about 530,000","facts":["It is the birthplace of a famous nun who was later declared a saint.","Its center is filled with statues and a huge ancient-style warrior monument."],"cities":[["Bitola",41.03,21.34],["Ohrid",41.12,20.8],["Kumanovo",42.13,21.71],["Tetovo",42.01,20.97]]}, flagFact:"Redesigned in 1995 after neighboring Greece objected to an earlier emblem referencing ancient Macedon, replaced with a stylized sun.", facts:["A famous ancient conqueror's namesake kingdom once covered this region.", "Its capital was heavily damaged by an earthquake in 1963.", "It changed its official name after a long dispute with a neighbor."], lat:42.00, lon:21.43},
+    {iso:383, iso2:"xk", name:"Kosovo", continent:"Europe", capital:"Pristina", dish:"Flija", capInfo:{"pop":"about 200,000","facts":["A statue of a former US president stands on a boulevard named after him in the capital.","Its national library is wrapped in a metal lattice and topped with domes, and is often called one of the world's strangest buildings."],"cities":[["Prizren",42.21,20.74],["Peja",42.66,20.29],["Mitrovica",42.89,20.87],["Gjakova",42.38,20.43]]}, flagFact:"Adopted in 2008 after a design contest, it shows a golden map of the country under six white stars, one for each of its main communities, and deliberately avoids using any single community's own flag.", facts:["It declared independence in 2008 and is still not recognised as a country by everyone.", "It is landlocked and has one of the youngest populations in Europe.", "It uses the euro as its currency even though it is not in the European Union."], lat:42.66, lon:21.17},
     {iso:578, iso2:"no", name:"Norway", continent:"Europe", capital:"Oslo", dish:"Fårikål", capInfo:{"pop":"about 710,000","facts":["It sits at the head of a long fjord.","The Nobel Peace Prize is awarded here each year."],"cities":[["Bergen",60.39,5.32],["Trondheim",63.43,10.4],["Tromsø",69.65,18.96]]}, flagFact:"Adopted in 1821 while in union with Sweden, combining Danish and French revolutionary colors to assert distinct nationhood.", facts:["It is famous for its dramatic fjords carved by ancient glaciers.", "It is one of the world's largest exporters of oil and gas.", "Its citizens enjoy some of the world's highest living standards."], lat:59.91, lon:10.75},
     {iso:616, iso2:"pl", name:"Poland", continent:"Europe", capital:"Warsaw", dish:"Pierogi", capInfo:{"pop":"about 1.8 million","facts":["Its old town was rebuilt almost entirely after World War II.","It is the birthplace of the scientist Marie Curie."],"cities":[["Kraków",50.06,19.94],["Łódź",51.76,19.46],["Wrocław",51.11,17.04],["Gdańsk",54.35,18.65]]}, flagFact:"Its white and red derive from the medieval coat of arms of Poland, formally adopted as the national flag in 1919.", facts:["Its capital was almost entirely rebuilt after being destroyed in World War II.", "It was the site of the opening battles of World War II.", "It has a rich tradition of classical composers."], lat:52.23, lon:21.01},
     {iso:620, iso2:"pt", name:"Portugal", continent:"Europe", capital:"Lisbon", dish:"Bacalhau à Brás", capInfo:{"pop":"about 550,000","facts":["It is one of the oldest cities in Western Europe, built across seven hills.","Its famous yellow trams climb steep streets."],"cities":[["Porto",41.15,-8.61],["Coimbra",40.21,-8.43],["Faro",37.02,-7.93]]}, flagFact:"Adopted in 1911 after the monarchy was overthrown, green and red replacing the old blue and white royal colors.", facts:["It is the oldest country in Europe with unchanged borders.", "It was once at the center of a vast global maritime empire.", "Cork production is a major part of its economy."], lat:38.72, lon:-9.14},
@@ -1217,7 +1218,7 @@
 
   /* ============ LAND BORDER ADJACENCY (for accurate "bordering" heat-map tier) ============
      Keyed by ISO numeric code; values are ISO numeric codes of countries (from our
-     196-country list) that share a land border. Island nations and other countries
+     197-country list) that share a land border. Island nations and other countries
      with no land neighbors in our list simply have an empty array.
   */
   const BORDERS = {
@@ -1247,15 +1248,15 @@
     762:[4,156,417,860], 764:[104,418,116,458], 626:[360], 792:[300,100,268,51,364,368,760],
     795:[398,860,4,364], 784:[682,512], 860:[398,417,762,795,4], 704:[156,418,116], 887:[682,512],
 
-    8:[499,807,300], 20:[250,724], 40:[276,203,703,348,705,380,756,438], 112:[643,804,616,440,428],
+    8:[499,807,300,383], 20:[250,724], 40:[276,203,703,348,705,380,756,438], 112:[643,804,616,440,428],
     56:[250,528,276,442], 70:[191,688,499], 100:[642,688,807,300,792], 191:[705,348,688,70,499],
-    196:[], 203:[276,616,703,40], 208:[276], 233:[643,428], 246:[752,578,643],
+    196:[], 383:[8,807,499,688], 203:[276,616,703,40], 208:[276], 233:[643,428], 246:[752,578,643],
     250:[56,442,276,756,380,492,724,20], 276:[208,616,203,40,756,250,442,56,528], 300:[8,807,100,792],
     348:[40,703,804,642,688,191,705], 352:[], 372:[826], 380:[250,756,40,705,674,336],
     428:[233,643,112,440], 438:[756,40], 440:[428,112,616,643], 442:[56,250,276], 470:[],
-    498:[642,804], 492:[250], 499:[191,70,688,8], 528:[276,56], 807:[688,100,300,8],
+    498:[642,804], 492:[250], 499:[191,70,688,8,383], 528:[276,56], 807:[688,100,300,8,383],
     578:[752,246,643], 616:[276,203,703,804,112,440,643], 620:[724], 642:[348,804,498,100,688],
-    643:[578,246,233,428,440,616,112,804,268,31,398,156,496,408], 674:[380], 688:[348,642,100,807,499,70,191],
+    643:[578,246,233,428,440,616,112,804,268,31,398,156,496,408], 674:[380], 688:[348,642,100,807,499,70,191,383],
     703:[203,616,804,348,40], 705:[380,40,348,191], 724:[250,20,620], 752:[578,246], 756:[250,276,40,438,380],
     804:[643,112,616,703,348,642,498], 826:[372],
 
@@ -1274,7 +1275,7 @@
 
   /* ============ NON-COUNTRY MAP TERRITORIES ============
      Some map regions a person might tap (dependencies, disputed areas)
-     aren't one of the 196 countries in the game. Rather than showing a
+     aren't one of the 197 countries in the game. Rather than showing a
      blank name, we label these as "Parent (Territory)" or similar so the
      confirmation prompt and feedback always make sense.
   */
@@ -2401,7 +2402,7 @@
     "tier-moderate": "Moderate (2,000–5,000 km)",
     "tier-far": "Far (5,000–9,000 km)",
     "tier-veryfar": "Very far (>9,000 km)",
-    "tier-unknown": "Not one of the 196 countries"
+    "tier-unknown": "Not one of the 197 countries"
   };
   let interestSquareSel = null;
 
@@ -2726,8 +2727,8 @@
       const territoryLabel = TERRITORIES[clickedIso];
       highlightIso(clickedIso, "tier-unknown");
       proximityTag.textContent = territoryLabel
-        ? territoryLabel + " isn't one of the 196 countries in this game."
-        : "That's not one of the 196 countries in this game.";
+        ? territoryLabel + " isn't one of the 197 countries in this game."
+        : "That's not one of the 197 countries in this game.";
       proximityTag.className = "proximity-tag show tier-unknown";
     }
 
@@ -2791,6 +2792,7 @@
     "Naypyidaw": ["Nay Pyi Taw", "Naypyitaw"],
     "Ulaanbaatar": ["Ulan Bator"],
     "Kyiv": ["Kiev"],
+    "Pristina": ["Prishtina", "Priština", "Prishtinë", "Pristine"],
     "Astana": ["Nur-Sultan"],
     "Luxembourg City": ["Luxembourg"],
     "Djibouti City": ["Djibouti"],

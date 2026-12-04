@@ -7,7 +7,7 @@
 
 `index.html` is the whole game: HTML, CSS and JavaScript in one file. You can also just double-click it to play in a browser. It needs an internet connection (it loads the map data and fonts from public CDNs).
 
-**Optional** (only for installing on an iPhone Home Screen and offline play): also upload `manifest.json`, `service-worker.js` and the `icons` folder to the same place. The game plays fine without them. If you use them, upload `service-worker.js` too whenever you update `index.html` (this version is `v7`), so phones pick up the new game.
+**Optional** (only for installing on an iPhone Home Screen and offline play): also upload `manifest.json`, `service-worker.js` and the `icons` folder to the same place. The game plays fine without them. If you use them, upload `service-worker.js` too whenever you update `index.html` (this version is `v8`), so phones pick up the new game.
 
 `flag-game-upload.zip` contains exactly these files in the right layout. GitHub's web uploader does not unzip, so extract it first and upload the files.
 
@@ -17,6 +17,7 @@
 - After each country a popup shows the answers with a Flag | Capital toggle. In Capital mode it opens on the capital answers first.
 
 ## Changes in this version
+0. **Kosovo added** (🇽🇰) as the 197th country: flag, capital Pristina (also accepts Prishtina), facts, national dish, flag story, nearby cities for Capital mode, and it now counts as "next door" to Serbia, Albania, North Macedonia and Montenegro in the heat-map hints. The score now runs out of 197. **If you use the shared Firebase leaderboard, update its rules** (the rule below now allows up to 197; an older rule capping scores at 196 would reject a perfect score).
 1. **Country borders stay visible while you zoom and drag.** They are now one single line layer on top of the map (cheap to draw), kept about half a pixel wide at every zoom. While you are moving, a slightly lighter version of the line is drawn; the full detail returns when you stop.
 2. **Flag and map fit on one screen.** The page is sized to the screen with Safari's toolbars showing, so the bottom bar no longer covers the map and there is no blank space under the page. The header and flag panel are tighter on phones, and the map fills whatever is left (about 290-470 px tall on typical phones, instead of being cut off). Desktop layout is unchanged.
    After a wrong guess the hint box appears above the map; on the smallest phones the lowest ~60-80 px of the map (southern ocean) then sits just below the screen edge, so scroll a little if you need it.
@@ -27,11 +28,11 @@ Earlier updates: capital hints swapped (fact + population first, location on the
 Leaderboards are saved per device by default. For one shared board, create a free Firebase Realtime Database, paste its four config values over the `YOUR_...` placeholders in `FIREBASE_CONFIG` near the top of the script in `index.html`, and use these rules:
 ```json
 { "rules": { "leaderboard": { ".read": true, ".indexOn": ["score"], "$entryId": {
-  ".write": "!data.exists() && newData.hasChildren(['name','score','ts']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 196 && (!newData.hasChild('time') || (newData.child('time').isNumber() && newData.child('time').val() >= 0)) && (!newData.hasChild('mode') || newData.child('mode').val() === 'classic' || newData.child('mode').val() === 'capital')" } } } }
+  ".write": "!data.exists() && newData.hasChildren(['name','score','ts']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 197 && (!newData.hasChild('time') || (newData.child('time').isNumber() && newData.child('time').val() >= 0)) && (!newData.hasChild('mode') || newData.child('mode').val() === 'classic' || newData.child('mode').val() === 'capital')" } } } }
 ```
 
 ## What was tested, and what wasn't
-Tested in a real (Chromium) browser on the actual `index.html`: classic play, capital mode (lock-in, several capitals, hint order, game over), 2D and 3D maps, stopwatch/leaderboard, and the capital-map layout for all 196 countries.
+Tested in a real (Chromium) browser on the actual `index.html`: classic play, capital mode (lock-in, several capitals, hint order, game over), 2D and 3D maps, stopwatch/leaderboard, and the capital-map layout for all 197 countries.
 
 **Speed:** measured with a stress-test map (about 120,000 outline points, similar to the real map) and the CPU slowed 4x to imitate a phone. Earlier version to now: 3D rotate 8 fps to about 38 fps; 2D zoom/pan 37-47 fps to about 45-52 fps, with borders now always visible (the test strokes every outline, about twice the real border length, so real speed should be a little better).
 
