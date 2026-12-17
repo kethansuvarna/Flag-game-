@@ -750,7 +750,7 @@
 
   /* ---------- end screen: time, leaderboard tabs, buttons ---------- */
   .end-time { font-size: 13px; font-weight: 600; margin: -6px 0 8px; opacity: 0.85; }
-  .lb-tabs { display: flex; gap: 6px; justify-content: center; margin: 2px 0 8px; }
+  .lb-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 2px 0 8px; }
   .lb-tab { padding: 5px 12px; font-size: 12px; border-radius: 999px; background: transparent; color: var(--ink); border: 1.5px solid var(--brass); }
   .lb-tab:hover { background: rgba(201,162,39,0.22); }
   .lb-tab.active { background: var(--brass); }
@@ -776,6 +776,17 @@
   @media (max-width: 859px) and (max-height: 800px) {
     .flag-stage { aspect-ratio: auto; height: 80px; }
     .flag-emoji { font-size: 68px; }
+  }
+  .extras-toggle { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin: 4px 0 6px; padding: 8px 11px; border: 1.5px solid rgba(201,162,39,0.55); border-radius: 10px; background: rgba(201,162,39,0.10); cursor: pointer; }
+  .extras-toggle input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--brass); flex: none; }
+  .extras-toggle strong { display: block; font-size: 13.5px; }
+  .extras-toggle em { display: block; font-style: normal; font-size: 11.5px; opacity: 0.8; margin-top: 2px; }
+  /* short phones: keep the whole start screen (including the territories switch) on one screen */
+  @media (max-height: 700px) {
+    .mode-select { margin: 8px 0 4px; }
+    .extras-toggle { padding: 4px 9px; margin: 2px 0 2px; gap: 8px; }
+    .extras-toggle em { display: none; }
+    .mode-note { min-height: 30px; font-size: 11.5px; line-height: 1.25; margin: 1px 0 6px; }
   }
 </style>
 </head>
@@ -877,7 +888,7 @@
     </div>
   </main>
 
-  <footer>Made for Louise · 197 countries · map via world-atlas</footer>
+  <footer>Made for Louise · <span id="footer-count">197 countries</span> · map via world-atlas</footer>
 </div>
 
 <div class="overlay" id="start-overlay">
@@ -889,6 +900,7 @@
       <button type="button" class="mode-option selected" data-mode="classic" aria-pressed="true"><strong>🚩 Classic</strong><span>Guess the country from its flag</span></button>
       <button type="button" class="mode-option" data-mode="capital" aria-pressed="false"><strong>🏙️ Capital mode</strong><span>Guess the country, then its capital</span></button>
     </div>
+    <label class="extras-toggle" for="extras-toggle"><input type="checkbox" id="extras-toggle"><span><strong>🏝️ Include territories &amp; dependencies</strong><em id="extras-count"></em></span></label>
     <p class="mode-note" id="mode-note"></p>
     <button id="start-btn">Start Playing</button>
   </div>
@@ -959,6 +971,8 @@
       <div class="lb-tabs" role="tablist" aria-label="Leaderboard mode">
         <button type="button" class="lb-tab active" data-mode="classic" role="tab">Classic</button>
         <button type="button" class="lb-tab" data-mode="capital" role="tab">Capital mode</button>
+        <button type="button" class="lb-tab" data-mode="classic+" role="tab">Classic +</button>
+        <button type="button" class="lb-tab" data-mode="capital+" role="tab">Capital +</button>
       </div>
       <div class="leaderboard-note">Saved on this device/browser only</div>
       <ol id="leaderboard-list"></ol>
@@ -1089,7 +1103,7 @@
     {iso:608, iso2:"ph", name:"Philippines", continent:"Asia", capital:"Manila", dish:"Adobo", capInfo:{"pop":"about 1.8 million (about 14 million in the wider area)","facts":["Its walled old city was built by Spanish colonizers.","It lies on a large bay on the main island of Luzon."],"cities":[["Cebu City",10.32,123.89],["Davao",7.19,125.46],["Baguio",16.41,120.6]]}, flagFact:"Adopted in 1898 during its declaration of independence from Spain; it is flown upside down to signal a state of war.", facts:["It is made up of more than 7,600 islands.", "It was named after a European king.", "Typhoons frequently affect the islands each year."], lat:14.60, lon:120.98},
     {iso:634, iso2:"qa", name:"Qatar", continent:"Asia", capital:"Doha", dish:"Machbous", capInfo:{"pop":"about 1 million","facts":["It hosted the football World Cup in 2022.","Its skyline of curved towers rises over a bay on the Persian Gulf."],"cities":[["Al Rayyan",25.29,51.42],["Al Wakrah",25.17,51.6],["Al Khor",25.68,51.5],["Dukhan",25.43,50.78]]}, flagFact:"Its maroon color is said to result from sun exposure fading what was originally a deeper red used historically in the Gulf.", facts:["It occupies a small peninsula jutting into the Persian Gulf.", "It has one of the highest per-capita incomes in the world.", "It hosted a major global football tournament in 2022."], lat:25.29, lon:51.53},
     {iso:682, iso2:"sa", name:"Saudi Arabia", continent:"Asia", capital:"Riyadh", dish:"Kabsa", capInfo:{"pop":"about 7.5 million","facts":["It lies on a high desert plateau in the center of the peninsula.","Its name means 'the gardens' in Arabic."],"cities":[["Jeddah",21.49,39.19],["Medina",24.47,39.61],["Dammam",26.43,50.1]]}, flagFact:"Its sword represents the military conquests that united the kingdom in the early 20th century under its founding ruler.", facts:["It is home to Islam's two holiest cities.", "It has some of the largest oil reserves in the world.", "Its terrain is dominated by vast deserts."], lat:24.71, lon:46.68},
-    {iso:702, iso2:"sg", name:"Singapore", continent:"Asia", capital:"Singapore", dish:"Chicken Rice", capInfo:{"pop":"about 5.9 million","facts":["It is a city-state and one of the busiest ports in the world.","It is famous for its 'Gardens by the Bay' with giant artificial supertrees."],"cities":[]}, flagFact:"Adopted in 1959 upon self-governance, the crescent and stars chosen deliberately to represent all communities rather than one religion.", facts:["It is one of only a few surviving city-states in the modern world.", "It has strict laws that keep its streets famously clean.", "It is one of the busiest shipping ports in the world."], lat:1.35, lon:103.82},
+    {iso:702, iso2:"sg", name:"Singapore", continent:"Asia", capital:"Singapore", noCapital:true, capitalNote:"none (it is a city-state)", dish:"Chicken Rice", capInfo:{"pop":"about 5.9 million","facts":["It is a city-state and one of the busiest ports in the world.","It is famous for its 'Gardens by the Bay' with giant artificial supertrees."],"cities":[]}, flagFact:"Adopted in 1959 upon self-governance, the crescent and stars chosen deliberately to represent all communities rather than one religion.", facts:["It is one of only a few surviving city-states in the modern world.", "It has strict laws that keep its streets famously clean.", "It is one of the busiest shipping ports in the world."], lat:1.35, lon:103.82},
     {iso:410, iso2:"kr", name:"South Korea", continent:"Asia", capital:"Seoul", dish:"Kimchi", capInfo:{"pop":"about 9.4 million","facts":["It is divided by a wide river and surrounded by mountains.","It hosted the Summer Olympics in 1988."],"cities":[["Busan",35.18,129.08],["Daegu",35.87,128.6],["Gwangju",35.16,126.85]]}, flagFact:"Its central symbol derives from ancient Korean philosophy and was adapted into the modern flag design in the 19th century.", facts:["It is one of the most densely populated countries in the world.", "It is a global leader in electronics and technology manufacturing.", "Its pop music and dramas have a huge worldwide following."], lat:37.57, lon:126.98},
     {iso:144, iso2:"lk", name:"Sri Lanka", continent:"Asia", capital:"Sri Jayawardenepura Kotte", dish:"Rice and Curry", capInfo:{"pop":"about 110,000","facts":["It is the official legislative capital, right next to the country's largest city.","It was a royal capital in the 15th century."],"cities":[["Kandy",7.29,80.64],["Galle",6.03,80.22],["Negombo",7.21,79.84],["Trincomalee",8.59,81.23]],"role":"legislative","others":[{"name":"Colombo","role":"executive and judicial","lat":6.93,"lon":79.86,"pop":"about 560,000 (about 2.3 million in the wider area)","facts":["It is the country's largest city and busiest port, on the west coast.","It has been a trading hub for spices and tea for centuries."]}]}, flagFact:"Its lion symbol dates back over two thousand years in Sinhalese legend; minority-representing stripes were added after independence in 1948.", facts:["This teardrop-shaped island was once known by a different colonial-era name.", "It is one of the world's largest tea exporters.", "Ancient royal cities dot its interior."], lat:6.90, lon:79.92},
     {iso:760, iso2:"sy", name:"Syria", continent:"Asia", capital:"Damascus", dish:"Kibbeh", capInfo:{"pop":"about 2.5 million","facts":["It is often called the oldest continuously inhabited city in the world.","Its ancient covered market, a souq, is a famous attraction."],"cities":[["Aleppo",36.2,37.16],["Homs",34.73,36.72],["Latakia",35.52,35.79],["Deir ez-Zor",35.34,40.14]]}, flagFact:"Adopted in 1980, reviving the Pan-Arab colors used by a short-lived 1958 union between Syria and Egypt.", facts:["Its capital is considered one of the oldest continuously inhabited cities on Earth.", "It has been shaped by thousands of years of continuous settlement.", "A long civil conflict has affected it since 2011."], lat:33.51, lon:36.28},
@@ -1130,7 +1144,7 @@
     {iso:442, iso2:"lu", name:"Luxembourg", continent:"Europe", capital:"Luxembourg City", dish:"Judd mat Gaardebounen", capInfo:{"pop":"about 130,000","facts":["It is built on a dramatic gorge with fortifications once called the 'Gibraltar of the North'.","It houses several major European Union institutions."],"cities":[["Esch-sur-Alzette",49.5,5.98],["Differdange",49.52,5.89],["Dudelange",49.48,6.09],["Ettelbruck",49.85,6.1]]}, flagFact:"Derived from the historic coat of arms of its ruling House of Nassau, formally defined by law in 1972.", facts:["It is one of the smallest countries in the world by area, wedged between three larger neighbors.", "It has one of the highest GDP per capita figures in the world.", "It is a founding member of the European Union."], lat:49.61, lon:6.13},
     {iso:470, iso2:"mt", name:"Malta", continent:"Europe", capital:"Valletta", dish:"Rabbit Stew", capInfo:{"pop":"about 6,000","facts":["It is the smallest national capital in the European Union.","It was built by a knightly order after the Great Siege."],"cities":[["Mosta",35.91,14.426],["Mellieħa",35.956,14.362],["Birżebbuġa",35.82,14.526],["Victoria",36.044,14.24]]}, flagFact:"The George Cross was added in 1943 to honor the island's civilians for their bravery during World War II.", facts:["Its capital is one of the smallest capital cities in Europe.", "It has some of the oldest freestanding structures in the world.", "English is one of its official languages."], lat:35.90, lon:14.51},
     {iso:498, iso2:"md", name:"Moldova", continent:"Europe", capital:"Chișinău", dish:"Mămăligă", capInfo:{"pop":"about 530,000","facts":["It is surrounded by vineyards and has huge underground wine cellars nearby.","It was rebuilt after a major earthquake in 1940."],"cities":[["Tiraspol",46.84,29.63],["Bălți",47.76,27.93],["Cahul",45.9,28.2]]}, flagFact:"Adopted in 1990, closely mirroring Romania's flag with an added coat of arms reflecting shared Romanian heritage.", facts:["It is home to one of the world's largest wine cellars, with tunnels stretching for miles.", "Winemaking traditions there date back thousands of years.", "It is one of the poorest countries in Europe by income."], lat:47.01, lon:28.86},
-    {iso:492, iso2:"mc", name:"Monaco", continent:"Europe", capital:"Monaco", dish:"Barbagiuan", capInfo:{"pop":"about 39,000","facts":["It is the capital of the world's second-smallest country, and it covers all of it.","A famous Grand Prix is raced through its streets."],"cities":[]}, flagFact:"Its colors derive from the Grimaldi family's historic coat of arms, which has ruled the principality since the 13th century.", facts:["It is the second-smallest country in the world.", "It hosts a famous annual street circuit car race.", "It has no personal income tax for residents."], lat:43.74, lon:7.42},
+    {iso:492, iso2:"mc", name:"Monaco", continent:"Europe", capital:"Monaco", noCapital:true, capitalNote:"none (it is a city-state)", dish:"Barbagiuan", capInfo:{"pop":"about 39,000","facts":["It is the capital of the world's second-smallest country, and it covers all of it.","A famous Grand Prix is raced through its streets."],"cities":[]}, flagFact:"Its colors derive from the Grimaldi family's historic coat of arms, which has ruled the principality since the 13th century.", facts:["It is the second-smallest country in the world.", "It hosts a famous annual street circuit car race.", "It has no personal income tax for residents."], lat:43.74, lon:7.42},
     {iso:499, iso2:"me", name:"Montenegro", continent:"Europe", capital:"Podgorica", dish:"Njeguški Steak", capInfo:{"pop":"about 190,000","facts":["It is a modern city rebuilt after heavy bombing in World War II.","It lies where two rivers meet, near a large lake."],"cities":[["Nikšić",42.77,18.94],["Bar",42.09,19.1],["Budva",42.29,18.84],["Kotor",42.42,18.77]]}, flagFact:"Readopted in 2004, reviving a royal-era design used under its early 20th-century kingdom before Yugoslav unification.", facts:["Its name literally translates to 'black mountain.'", "Its coastline along the Adriatic Sea attracts many tourists.", "It became independent from a state union in 2006."], lat:42.44, lon:19.26},
     {iso:528, iso2:"nl", name:"Netherlands", continent:"Europe", capital:"Amsterdam", dish:"Stamppot", capInfo:{"pop":"about 920,000","facts":["It is built on canals lined with narrow gabled houses.","There are said to be more bicycles than residents."],"cities":[["Rotterdam",51.92,4.48],["The Hague",52.08,4.3],["Utrecht",52.09,5.12],["Eindhoven",51.44,5.47]]}, flagFact:"Evolved from a 16th-century orange-white-blue flag used during the revolt against Spanish rule, with orange later changed to red.", facts:["Roughly a quarter of it lies below sea level.", "It is famous for tulip fields and windmills.", "Its flood-control engineering is renowned worldwide."], lat:52.37, lon:4.90},
     {iso:807, iso2:"mk", name:"North Macedonia", continent:"Europe", capital:"Skopje", dish:"Tavče Gravče", capInfo:{"pop":"about 530,000","facts":["It is the birthplace of a famous nun who was later declared a saint.","Its center is filled with statues and a huge ancient-style warrior monument."],"cities":[["Bitola",41.03,21.34],["Ohrid",41.12,20.8],["Kumanovo",42.13,21.71],["Tetovo",42.01,20.97]]}, flagFact:"Redesigned in 1995 after neighboring Greece objected to an earlier emblem referencing ancient Macedon, replaced with a stylized sun.", facts:["A famous ancient conqueror's namesake kingdom once covered this region.", "Its capital was heavily damaged by an earthquake in 1963.", "It changed its official name after a long dispute with a neighbor."], lat:42.00, lon:21.43},
@@ -1195,7 +1209,7 @@
     {iso:296, iso2:"ki", name:"Kiribati", continent:"Oceania", capital:"South Tarawa", dish:"Palusami", capInfo:{"pop":"about 63,000","facts":["It is a narrow string of coral islets around a lagoon.","It is very low-lying and vulnerable to rising seas."],"cities":[]}, flagFact:"Adopted in 1979 at independence, its design originally created as a local government emblem under British rule.", facts:["It is the only country in the world located in all four hemispheres.", "Rising sea levels pose an existential threat to it.", "It is spread across a vast area of the central Pacific."], lat:1.33, lon:172.98},
     {iso:584, iso2:"mh", name:"Marshall Islands", continent:"Oceania", capital:"Majuro", dish:"Coconut Crab", capInfo:{"pop":"about 28,000","facts":["It is a ring-shaped coral atoll surrounding a lagoon.","It is the main airport and port hub of the country."],"cities":[]}, flagFact:"Adopted in 1979, its diverging stripes said to represent the equator and a path of increasing prosperity.", facts:["It is made up of 29 coral atolls scattered across the Pacific.", "It was the site of nuclear weapons testing in the mid-20th century.", "It has close political and economic ties to the United States."], lat:7.12, lon:171.18},
     {iso:583, iso2:"fm", name:"Micronesia", continent:"Oceania", capital:"Palikir", dish:"Breadfruit", capInfo:{"pop":"about 7,000","facts":["It is a small town on the island of Pohnpei, built as the capital in the 1980s.","It lies in a rainy, mountainous island setting."],"cities":[["Kolonia",6.964,158.208],["Kitti",6.8,158.17],["Madolenihmw",6.86,158.33],["U",6.88,158.08]]}, flagFact:"Adopted in 1978, deliberately styled to echo the blue of the United Nations flag, reflecting its history as a UN trust territory.", facts:["It is a federation of over 600 islands in the western Pacific.", "Ancient stone ruins on one of its islands remain a mystery.", "It has close ties with the United States through a special agreement."], lat:6.92, lon:158.16},
-    {iso:520, iso2:"nr", name:"Nauru", continent:"Oceania", capital:"Yaren", dish:"Coconut Fish", capInfo:{"pop":"about 750","facts":["It is a district rather than a true city, and the country has no official capital.","It lies on the south coast of the world's smallest island nation."],"cities":[]}, flagFact:"Adopted in 1968 at independence, its star positioned precisely to mark the country's location just south of the equator.", facts:["It is the smallest island nation in the world.", "Phosphate mining once made it one of the richest nations per capita.", "It has no official capital city."], lat:-0.55, lon:166.92},
+    {iso:520, iso2:"nr", name:"Nauru", continent:"Oceania", capital:"Yaren", noCapital:true, capitalNote:"none officially (the government offices are in Yaren)", dish:"Coconut Fish", capInfo:{"pop":"about 750","facts":["It is a district rather than a true city, and the country has no official capital.","It lies on the south coast of the world's smallest island nation."],"cities":[]}, flagFact:"Adopted in 1968 at independence, its star positioned precisely to mark the country's location just south of the equator.", facts:["It is the smallest island nation in the world.", "Phosphate mining once made it one of the richest nations per capita.", "It has no official capital city."], lat:-0.55, lon:166.92},
     {iso:554, iso2:"nz", name:"New Zealand", continent:"Oceania", capital:"Wellington", dish:"Pavlova", capInfo:{"pop":"about 215,000 (about 420,000 in the wider area)","facts":["It is the southernmost national capital in the world.","It is known as the 'Windy City' and has a famous cable car."],"cities":[["Auckland",-36.85,174.76],["Christchurch",-43.53,172.64],["Dunedin",-45.87,170.5]]}, flagFact:"Adopted in 1902, evolving from colonial-era maritime flags and retained despite periodic public debate over changing it.", facts:["It is home to more sheep than people.", "It was one of the first countries to grant women the right to vote.", "Its Indigenous Maori culture remains a vibrant part of national identity."], lat:-41.29, lon:174.78},
     {iso:585, iso2:"pw", name:"Palau", continent:"Oceania", capital:"Ngerulmud", dish:"Fruit Bat Soup", capInfo:{"pop":"about 300","facts":["It is one of the smallest capitals in the world, with a capitol building modeled on a famous American one.","It was built in 2006 in a rural area of the largest island."],"cities":[["Koror",7.34,134.48],["Kloulklubed",7,134.26],["Kayangel",8.08,134.71]]}, flagFact:"Adopted in 1981, deliberately designed to look distinct from Japan's flag despite a similar circle-on-field layout.", facts:["Its 'Jellyfish Lake' is home to millions of stingless jellyfish.", "It was one of the first nations to ban reef-toxic sunscreens.", "It has well-preserved World War II history in its waters."], lat:7.50, lon:134.62},
     {iso:598, iso2:"pg", name:"Papua New Guinea", continent:"Oceania", capital:"Port Moresby", dish:"Mumu", capInfo:{"pop":"about 400,000","facts":["It lies on a large natural harbor on the southeast coast.","It is one of the most linguistically diverse cities on Earth."],"cities":[["Lae",-6.72,146.99],["Mount Hagen",-5.86,144.22],["Madang",-5.22,145.79],["Rabaul",-4.2,152.17]]}, flagFact:"Adopted in 1971 ahead of independence, designed by a teenage student, Susan Karike, in a national competition.", facts:["It is one of the most linguistically diverse countries, with over 800 languages spoken.", "It shares an island with a much larger neighboring country.", "Traditional tribal customs remain strong across many regions."], lat:-9.48, lon:147.15},
@@ -1206,12 +1220,59 @@
     {iso:548, iso2:"vu", name:"Vanuatu", continent:"Oceania", capital:"Port Vila", dish:"Lap Lap", capInfo:{"pop":"about 50,000","facts":["It sits on the island of Efate, with a harbor full of boats.","It is known for its food markets and nearby volcanoes."],"cities":[["Luganville",-15.51,167.17],["Isangel",-19.54,169.27],["Sola",-13.88,167.55]]}, flagFact:"Adopted in 1980 at independence, a boar's tusk and leaves referencing local Melanesian custom and tradition.", facts:["It is home to some of the most active volcanoes in the Pacific.", "Bungee jumping is believed to have originated from a local land-diving ritual.", "It is made up of more than 80 islands."], lat:-17.73, lon:168.32},
 
     // ---------------- OTHER SOVEREIGN STATES (3) ----------------
-    {iso:336, iso2:"va", name:"Vatican City", continent:"Europe", capital:"Vatican City", dish:"Saltimbocca", capInfo:{"pop":"about 800","facts":["It is the smallest independent state, and its capital covers all of it.","It has its own post office, radio station and a famous chapel with a painted ceiling."],"cities":[]}, flagFact:"Adopted in 1929 when the Lateran Treaty created the modern city-state, based on the historic colors of the papacy.", facts:["It is the smallest sovereign state in the world by both area and population.", "It has its own postal service and issues its own stamps.", "It is home to one of the largest churches in the world."], lat:41.90, lon:12.45},
+    {iso:336, iso2:"va", name:"Vatican City", continent:"Europe", capital:"Vatican City", noCapital:true, capitalNote:"none (it is a city-state)", dish:"Saltimbocca", capInfo:{"pop":"about 800","facts":["It is the smallest independent state, and its capital covers all of it.","It has its own post office, radio station and a famous chapel with a painted ceiling."],"cities":[]}, flagFact:"Adopted in 1929 when the Lateran Treaty created the modern city-state, based on the historic colors of the papacy.", facts:["It is the smallest sovereign state in the world by both area and population.", "It has its own postal service and issues its own stamps.", "It is home to one of the largest churches in the world."], lat:41.90, lon:12.45},
     {iso:275, iso2:"ps", name:"Palestine", continent:"Asia", capital:"Ramallah", dish:"Musakhan", capInfo:{"pop":"about 40,000","facts":["It lies in the central highlands, close to a famous holy city.","It is the administrative and cultural center of the Palestinian Authority."],"cities":[["Gaza City",31.5,34.47],["Hebron",31.53,35.1],["Nablus",32.22,35.26],["Bethlehem",31.7,35.2]]}, flagFact:"Based on the flag of the 1916 Arab Revolt against Ottoman rule, adopted by the Palestine Liberation Organization in 1964.", facts:["It is recognized as a state by a majority of United Nations members but not all.", "It contains cities considered holy by multiple world religions.", "Olive trees are an important part of its agricultural heritage."], lat:31.90, lon:35.20},
     {iso:158, iso2:"tw", name:"Taiwan", continent:"Asia", capital:"Taipei", dish:"Beef Noodle Soup", capInfo:{"pop":"about 2.5 million","facts":["It was home to the world's tallest building from 2004 to 2010.","It is famous for its night markets."],"cities":[["Kaohsiung",22.63,120.3],["Taichung",24.15,120.67],["Tainan",22.99,120.21],["Hualien",23.99,121.6]]}, flagFact:"Originally designed in the early 20th century for the Chinese Nationalist Party, it became the flag of the Republic of China in 1928.", facts:["It is home to one of the tallest buildings to have ever held the title of world's tallest.", "It is a global leader in semiconductor manufacturing.", "Its mountainous interior contrasts with a densely populated coastline."], lat:25.03, lon:121.56},
   ];
 
-  const TOTAL = COUNTRIES.length;
+  // Optional extra flags (territories, dependencies, special regions and the UK's nations), switched on from the start screen.
+  const EXTRA_FLAGS = [
+    {"iso":248,"iso2":"ax","name":"Åland Islands","continent":"Europe","capital":"Mariehamn","dish":"Åland pancake","capInfo":{"pop":"about 11,000","facts":["It was founded in 1861 and named after a Russian empress.","A four-masted sailing ship, now a museum, is moored in its harbour."],"cities":[["Eckerö",60.22,19.55],["Geta",60.39,19.85],["Saltvik",60.27,20.04],["Lemland",60.05,20.07]]},"flagFact":"A red cross inside a yellow cross on a blue field, adopted in 1954; it blends the blue and yellow of Sweden with red, reflecting the islands' place between Sweden and Finland.","facts":["It is a self-governing island region where nearly everyone speaks Swedish, yet it belongs to a different country.","It is made up of more than 6,500 islands and skerries in the Baltic Sea.","It has its own parliament and issues its own stamps."],"lat":60.097,"lon":19.935,"extra":true},
+    {"iso":234,"iso2":"fo","name":"Faroe Islands","continent":"Europe","capital":"Tórshavn","dish":"Skerpikjøt (wind-dried mutton)","capInfo":{"pop":"about 14,000","facts":["Its old quarter is a cluster of turf-roofed wooden houses on a rocky headland.","Its parliament is said to be one of the oldest in the world, dating back to around the year 900."],"cities":[["Klaksvík",62.23,-6.59],["Tvøroyri",61.55,-6.8],["Vestmanna",62.16,-7.17],["Fuglafjørður",62.24,-6.81]]},"flagFact":"A red cross outlined in blue on a white field, known as 'Merkið' (the banner); it was widely used from 1940 and made official in 1948.","facts":["Its name probably means 'sheep islands', and there are nearly as many sheep as people.","It is a self-governing island group in the North Atlantic with its own language, descended from Old Norse.","It has some of the tallest sea cliffs in the world, and undersea tunnels link several islands."],"lat":62.011,"lon":-6.771,"extra":true},
+    {"iso":292,"iso2":"gi","name":"Gibraltar","continent":"Europe","capital":"Gibraltar","capitalNote":"none (the territory is a single city)","noCapital":true,"dish":"Calentita (chickpea flatbread)","capInfo":{"pop":"about 32,000","facts":["Wild Barbary macaques roam freely on the great rock above it.","A main road crosses its airport runway, so traffic stops whenever a plane lands."],"cities":[]},"flagFact":"Two stripes, white above red, with a red castle and a golden key; the design dates from 1502, when a Spanish queen granted the coat of arms.","facts":["It is the only place in Europe where wild monkeys live.","A narrow strip of land joins it to Spain.","It is a British Overseas Territory at the entrance to the Mediterranean."],"lat":36.141,"lon":-5.354,"extra":true},
+    {"iso":831,"iso2":"gg","name":"Guernsey","continent":"Europe","capital":"St Peter Port","dish":"Gâche (fruit bread)","capInfo":{"pop":"about 18,000","facts":["A famous French writer lived in exile in a house overlooking its harbour.","A castle on a tidal islet guards the harbour."],"cities":[["Vale",49.495,-2.54],["Saint Saviour",49.45,-2.62],["Torteval",49.43,-2.67]]},"flagFact":"A red St George's cross with a smaller gold cross inside it, added in 1985 to set it apart from England's flag; the gold cross recalls William the Conqueror.","facts":["A breed of golden-milk cattle comes from here.","It is a Crown Dependency in the English Channel, closer to France than to Britain.","It has its own laws, courts and parliament."],"lat":49.456,"lon":-2.536,"extra":true},
+    {"iso":833,"iso2":"im","name":"Isle of Man","continent":"Europe","capital":"Douglas","dish":"Queenies (queen scallops)","capInfo":{"pop":"about 27,000","facts":["Horse-drawn trams still run along its seafront promenade.","A legendary motorcycle road race starts and finishes in the capital."],"cities":[["Peel",54.22,-4.69],["Ramsey",54.32,-4.38],["Castletown",54.07,-4.65],["Port Erin",54.085,-4.765]]},"flagFact":"A red flag with three armoured legs radiating from the centre, adopted in 1971; the symbol is centuries old and linked to the Norse kings.","facts":["Its parliament is said to be over 1,000 years old, among the oldest in the world.","It is famous for a breed of cat that has no tail.","It is a self-governing Crown Dependency in the middle of the Irish Sea."],"lat":54.152,"lon":-4.48,"extra":true},
+    {"iso":832,"iso2":"je","name":"Jersey","continent":"Europe","capital":"Saint Helier","dish":"Jersey Royal potatoes","capInfo":{"pop":"about 35,000","facts":["A castle on a tidal rock in its bay was once governed by a famous Elizabethan explorer.","It is named after a 6th-century hermit who lived on a rock just offshore."],"cities":[["Gorey",49.2,-2.02],["St Aubin",49.19,-2.16],["Saint Ouen",49.25,-2.23],["Trinity",49.24,-2.08]]},"flagFact":"A red diagonal cross on white with the island's red-and-gold crest and a gold crown; the crest shows three lions used since medieval times.","facts":["It is a Crown Dependency in the English Channel, nearer to France than to Britain.","Its tides are among the biggest in Europe, rising up to 12 metres.","Early new potatoes grown here are prized and have protected status."],"lat":49.186,"lon":-2.107,"extra":true},
+    {"iso":304,"iso2":"gl","name":"Greenland","continent":"North America","capital":"Nuuk","dish":"Suaasat (traditional soup)","capInfo":{"pop":"about 19,000","facts":["It is among the northernmost capital cities in the world, set where a fjord meets the sea.","About a third of the island's people live in this one town."],"cities":[["Sisimiut",66.94,-53.67],["Ilulissat",69.22,-51.1],["Qaqortoq",60.72,-46.03],["Tasiilaq",65.61,-37.64]]},"flagFact":"Two horizontal halves, white above red, with a disc in opposite colours, evoking the sun rising over the sea and the ice; adopted in 1985.","facts":["It is the largest island in the world that is not a continent.","About four-fifths of it is covered by a vast ice sheet.","It is a self-governing territory that belongs to a European kingdom."],"lat":64.175,"lon":-51.739,"extra":true},
+    {"iso":660,"iso2":"ai","name":"Anguilla","continent":"North America","capital":"The Valley","dish":"Grilled spiny lobster","capInfo":{"pop":"about 1,100","facts":["It is a small town on a low, flat coral island ringed by white-sand beaches.","The island's government offices and courts are all based here."],"cities":[["Blowing Point",18.17,-63.09],["Island Harbour",18.26,-62.97]]},"flagFact":"A blue flag with the Union Jack and the territory's crest: three dolphins in a circle above turquoise waves.","facts":["It is a flat British Overseas Territory in the Caribbean, famed for its beaches.","In the 1960s it broke away from a three-island union it had been placed in.","Its coral limestone base means it has no mountains and no rivers."],"lat":18.22,"lon":-63.05,"extra":true},
+    {"iso":533,"iso2":"aw","name":"Aruba","continent":"North America","capital":"Oranjestad","dish":"Keshi yena (stuffed cheese)","capInfo":{"pop":"about 28,000","facts":["Colourful Dutch colonial buildings line its harbour.","It is named after the Dutch royal family."],"cities":[["San Nicolas",12.43,-69.91],["Noord",12.58,-70.05],["Savaneta",12.46,-69.95],["Santa Cruz",12.52,-69.98]]},"flagFact":"Light blue with two thin yellow stripes and a white-edged red four-pointed star, adopted in 1976; the star stands for the island and the four points of the compass its people came from.","facts":["It lies outside the hurricane belt, with a dry, sunny climate.","Many of its people speak four languages, including a local creole called Papiamento.","It is a constituent country within the Kingdom of the Netherlands."],"lat":12.524,"lon":-70.036,"extra":true},
+    {"iso":60,"iso2":"bm","name":"Bermuda","continent":"North America","capital":"Hamilton","dish":"Fish chowder","capInfo":{"pop":"about 800","facts":["It is one of the smallest capital cities in the world, served by ferries across its harbour.","A cathedral with a tall spire dominates its skyline."],"cities":[["St George's",32.38,-64.68],["Somerset Village",32.3,-64.88],["Flatts Village",32.31,-64.74]]},"flagFact":"A red flag with the Union Jack and a shield held by a red lion; the shield shows a wrecked ship, recalling a shipwreck in 1609.","facts":["It is famous for its pink-sand beaches, far out in the North Atlantic.","It is one corner of a notorious triangle where ships and aircraft are said to vanish.","It is one of Britain's oldest remaining overseas territories."],"lat":32.295,"lon":-64.783,"extra":true},
+    {"iso":92,"iso2":"vg","name":"British Virgin Islands","continent":"North America","capital":"Road Town","dish":"Fish and fungi","capInfo":{"pop":"about 9,000","facts":["It sits on the biggest island of a chain famous for sailing holidays.","Its harbour is a major base for yacht charters."],"cities":[["Spanish Town",18.45,-64.43],["West End",18.385,-64.7],["East End",18.45,-64.55]]},"flagFact":"A blue flag with the Union Jack and a green shield showing a saint holding a lamp, surrounded by 11 more lamps; the motto means 'Be watchful'.","facts":["It is a British Overseas Territory with about 60 islands in the Caribbean.","It uses the US dollar as its currency.","Sailing charters and offshore finance are its main industries."],"lat":18.427,"lon":-64.623,"extra":true},
+    {"iso":136,"iso2":"ky","name":"Cayman Islands","continent":"North America","capital":"George Town","dish":"Fish rundown (stew)","capInfo":{"pop":"about 35,000","facts":["It is one of the world's biggest offshore financial centres, with thousands of companies registered.","A famous seven-mile beach lies just up the coast."],"cities":[["West Bay",19.37,-81.41],["Bodden Town",19.28,-81.25],["East End",19.3,-81.12],["North Side",19.35,-81.18]]},"flagFact":"A blue flag with the Union Jack and the territory's crest: a turtle, a pineapple and three stars, one for each island.","facts":["It is made up of three islands in the western Caribbean: one large and two small.","A shallow sandbar where visitors swim with wild stingrays is a top attraction.","It is a tax-free financial centre and a British Overseas Territory."],"lat":19.286,"lon":-81.375,"extra":true},
+    {"iso":531,"iso2":"cw","name":"Curaçao","continent":"North America","capital":"Willemstad","dish":"Kabritu stoba (goat stew)","capInfo":{"pop":"about 150,000","facts":["Its harbour is split by a floating bridge that swings open for ships.","Its pastel-coloured waterfront buildings are a UNESCO World Heritage Site."],"cities":[["Westpunt",12.37,-69.15],["Sint Michiel",12.15,-68.99],["Jan Thiel",12.08,-68.87]]},"flagFact":"Blue with a thin yellow stripe low down and two white stars in the corner, adopted in 1984; the stars stand for the main island and its tiny uninhabited neighbour.","facts":["It gives its name to a bright orange liqueur flavoured with a local citrus peel.","Dutch is an official language here, alongside a local creole, Papiamentu.","It is a constituent country within the Kingdom of the Netherlands."],"lat":12.109,"lon":-68.935,"extra":true},
+    {"iso":238,"iso2":"fk","name":"Falkland Islands","continent":"South America","capital":"Stanley","dish":"Roast Falkland mutton","capInfo":{"pop":"about 2,500","facts":["An arch made of whale jawbones stands near its cathedral.","It is one of the southernmost capital cities in the world."],"cities":[["Goose Green",-51.83,-58.97],["Port Howard",-51.62,-59.53],["Fox Bay",-51.95,-60.09]]},"flagFact":"A blue flag with the Union Jack and a shield showing a ram on tussock grass above a sailing ship named Desire.","facts":["It is claimed by two countries and was the site of a war in 1982.","Penguins, sea lions and albatrosses outnumber the people.","Sheep farming and fishing are the main industries."],"lat":-51.698,"lon":-57.852,"extra":true},
+    {"iso":500,"iso2":"ms","name":"Montserrat","continent":"North America","capital":"Brades","dish":"Goat water (stew)","capInfo":{"pop":"a few hundred","facts":["It is a small village that became the seat of government after the old capital was buried by volcanic ash.","The abandoned former capital, a ghost town under ash, lies just to the south."],"cities":[]},"flagFact":"A blue flag with the Union Jack and a shield showing a woman with a harp and a cross, a nod to the island's Irish heritage.","facts":["It is nicknamed the 'Emerald Isle of the Caribbean' because of its Irish settlers.","A volcano erupted in 1995 and forced about two-thirds of its people to leave.","St Patrick's Day is a public holiday there, as it is in Ireland itself."],"lat":16.792,"lon":-62.211,"extra":true},
+    {"iso":630,"iso2":"pr","name":"Puerto Rico","continent":"North America","capital":"San Juan","dish":"Mofongo","capInfo":{"pop":"about 340,000","facts":["It is the oldest city in United States territory, founded in 1521.","Two huge Spanish forts guard its old town, a UNESCO World Heritage Site."],"cities":[["Ponce",18.01,-66.61],["Mayagüez",18.2,-67.14],["Arecibo",18.47,-66.72],["Fajardo",18.33,-65.65]]},"flagFact":"Five red and white stripes with a blue triangle holding a white star; designed in the 1890s with the colours of a neighbouring island's flag reversed.","facts":["It is a United States territory whose people are US citizens but cannot vote for president.","It has a glowing bioluminescent bay where the water sparkles at night.","Spanish and English are both official languages."],"lat":18.466,"lon":-66.106,"extra":true},
+    {"iso":534,"iso2":"sx","name":"Sint Maarten","continent":"North America","capital":"Philipsburg","dish":"Johnny cakes","capInfo":{"pop":"about 1,400","facts":["It sits on a narrow strip of land between a bay and a salt pond.","Two main shopping streets run its length, with a boardwalk along the bay."],"cities":[["Simpson Bay",18.04,-63.11],["Cul de Sac",18.06,-63.03]]},"flagFact":"Red and blue triangles with a white triangle at the pole, holding the territory's coat of arms with a courthouse and an orange sun.","facts":["It shares a small island with another territory, split roughly between the Dutch and French.","It has a famous airport where jumbo jets pass just above a beach.","It is a constituent country within the Kingdom of the Netherlands."],"lat":18.026,"lon":-63.045,"extra":true},
+    {"iso":796,"iso2":"tc","name":"Turks and Caicos Islands","continent":"North America","capital":"Cockburn Town","dish":"Cracked conch","capInfo":{"pop":"about 4,000","facts":["Its streets are lined with old limestone buildings from the days of salt raking.","It sits on a tiny island that draws many cruise ships."],"cities":[["Providenciales",21.77,-72.27],["Cockburn Harbour",21.51,-71.53]]},"flagFact":"A blue flag with the Union Jack and a shield showing a conch shell, a spiny lobster and a cactus.","facts":["It is named for a local cactus with a red cap and for a group of small islands.","Salt raking was once its main industry; now it is tourism and finance.","It is a British Overseas Territory just south-east of the Bahamas."],"lat":21.461,"lon":-71.139,"extra":true},
+    {"iso":850,"iso2":"vi","name":"US Virgin Islands","continent":"North America","capital":"Charlotte Amalie","dish":"Callaloo","capInfo":{"pop":"about 14,000","facts":["It was named for a Danish queen and sits on a deep natural harbour.","A bright red fort overlooks the harbour."],"cities":[["Christiansted",17.746,-64.7],["Frederiksted",17.71,-64.88],["Cruz Bay",18.33,-64.79]]},"flagFact":"A white flag with a yellow eagle clutching an olive branch and three arrows, with the letters V and I on either side.","facts":["They were bought from Denmark by the United States in 1917.","Drivers keep to the left even though the cars are American.","Much of one island is a national park donated by a US philanthropist."],"lat":18.342,"lon":-64.931,"extra":true},
+    {"iso":316,"iso2":"gu","name":"Guam","continent":"Oceania","capital":"Hagåtña","dish":"Chicken kelaguen","capInfo":{"pop":"about 1,000","facts":["It is one of the smallest capitals, with a Spanish-era plaza and a Catholic basilica.","It sits on the west coast, on a plain below a plateau."],"cities":[["Dededo",13.52,144.84],["Yigo",13.54,144.89],["Inarajan",13.27,144.75],["Merizo",13.26,144.67]]},"flagFact":"A dark blue flag with a red border and the territory's seal: a palm tree on a sling-stone shape above an outrigger canoe.","facts":["It is the largest and southernmost island of the Mariana chain.","It is a US territory with a large military presence, known as 'where America's day begins'.","It lies near the Mariana Trench, the deepest part of the ocean."],"lat":13.4745,"lon":144.7504,"extra":true},
+    {"iso":580,"iso2":"mp","name":"Northern Mariana Islands","continent":"Oceania","capital":"Saipan","dish":"Kelaguen","capInfo":{"pop":"about 43,000","facts":["It is the largest island of its chain and the site of a major battle in 1944.","A famous diving spot there is a collapsed sea cave."],"cities":[["Tanapag",15.25,145.76],["Kagman",15.14,145.78],["Marpi",15.27,145.8]]},"flagFact":"A blue flag with a white star on a grey stone pillar, surrounded by a wreath of flowers.","facts":["It is a US commonwealth, and its people are US citizens.","Ancient stone pillars once used to support houses appear on its flag.","It is a chain of 14 islands in the western Pacific, and only a few are inhabited."],"lat":15.2123,"lon":145.7545,"extra":true},
+    {"iso":16,"iso2":"as","name":"American Samoa","continent":"Oceania","capital":"Pago Pago","dish":"Palusami","capInfo":{"pop":"about 3,500","facts":["Its harbour is one of the deepest and best-sheltered in the South Pacific.","Tuna canning is the main industry there."],"cities":[["Leone",-14.34,-170.78],["Tafuna",-14.33,-170.71]]},"flagFact":"A white triangle edged in red on a blue field, holding a bald eagle with a war club and a fly whisk, symbols of Samoan chiefs.","facts":["Its residents are US nationals but not automatically US citizens.","It is the southernmost territory of the United States.","A national park protects its rainforest and coral reefs across three islands."],"lat":-14.2781,"lon":-170.7025,"extra":true},
+    {"iso":184,"iso2":"ck","name":"Cook Islands","continent":"Oceania","capital":"Avarua","dish":"Ika mata (raw fish in coconut)","capInfo":{"pop":"about 5,000","facts":["A single road circles the whole island it sits on.","Mountains rise steeply behind it, to about 650 metres."],"cities":[["Muri",-21.26,-159.73],["Arorangi",-21.24,-159.82],["Titikaveka",-21.27,-159.77]]},"flagFact":"A blue flag with the Union Jack and a ring of 15 white stars, one for each island.","facts":["It is self-governing in association with New Zealand, and its people hold New Zealand citizenship.","Its 15 islands are scattered across almost two million square kilometres of ocean.","The main island's ring road takes about 40 minutes to drive."],"lat":-21.2078,"lon":-159.775,"extra":true},
+    {"iso":570,"iso2":"nu","name":"Niue","continent":"Oceania","capital":"Alofi","dish":"Takihi (taro and papaya bake)","capInfo":{"pop":"about 600","facts":["It was part of the world's first country-wide free Wi-Fi network.","Its coast is rocky, with sea caves and chasms."],"cities":[["Hakupu",-19.08,-169.8],["Mutalau",-18.96,-169.87],["Avatele",-19.09,-169.92]]},"flagFact":"A yellow flag with the Union Jack in the corner, holding a blue disc with a yellow star and four smaller yellow stars.","facts":["It is one of the world's largest raised coral islands.","It is self-governing in association with New Zealand, and many of its people live abroad.","It is a top place to watch humpback whales close to shore."],"lat":-19.0554,"lon":-169.9187,"extra":true},
+    {"iso":772,"iso2":"tk","name":"Tokelau","continent":"Oceania","capital":"None","capitalNote":"none (each atoll governs itself)","dish":"","capInfo":{"pop":"","facts":["",""],"cities":[]},"flagFact":"A blue flag with a yellow canoe sailing towards four white stars of the Southern Cross.","facts":["It has no airport or harbour: visitors arrive by boat after a long sea journey.","In 2012 it became one of the first places in the world powered almost entirely by the sun.","It is made of three coral atolls with no capital; each atoll governs itself."],"lat":-9.1667,"lon":-171.8333,"extra":true,"noCapital":true},
+    {"iso":574,"iso2":"nf","name":"Norfolk Island","continent":"Oceania","capital":"Kingston","dish":"","capInfo":{"pop":"a few hundred","facts":["Its old convict-era buildings form a UNESCO World Heritage Site.","It was the new home of descendants of the Bounty mutineers, who moved here in 1856."],"cities":[["Burnt Pine",-29.0375,167.9425]]},"flagFact":"Three vertical stripes of green, white and green, with a green pine tree in the centre.","facts":["It is an external territory of Australia but runs many of its own affairs.","A tall pine tree that grows there appears on its flag.","Its people speak a language mixing 18th-century English and Tahitian."],"lat":-29.056,"lon":167.961,"extra":true},
+    {"iso":162,"iso2":"cx","name":"Christmas Island","continent":"Oceania","capital":"Flying Fish Cove","dish":"","capInfo":{"pop":"a few hundred","facts":["It is the main settlement and port of an island famed for a mass migration of red crabs.","A rocky cove with a jetty is its only deep-water port."],"cities":[]},"flagFact":"A flag split diagonally into blue and green, with a golden bird, a yellow map of the island and the Southern Cross stars.","facts":["Each year millions of red crabs march from the forest to the sea to breed.","It is an Australian territory closer to Indonesia than to mainland Australia.","More than half of it is national park."],"lat":-10.4217,"lon":105.6791,"extra":true},
+    {"iso":166,"iso2":"cc","name":"Cocos (Keeling) Islands","continent":"Oceania","capital":"West Island","dish":"","capInfo":{"pop":"about 100","facts":["It is the island with the airport and the main non-Malay settlement.","Its airstrip once served as a wartime relay point."],"cities":[["Bantam Village",-12.12,96.89]]},"flagFact":"A green flag with a gold palm tree on a disc, a crescent moon and the Southern Cross stars.","facts":["A famous naturalist visited these coral atolls during a round-the-world voyage.","It is made up of two coral atolls with 27 islands.","A single family ruled it as a private kingdom for around 150 years."],"lat":-12.1883,"lon":96.8289,"extra":true},
+    {"iso":258,"iso2":"pf","name":"French Polynesia","continent":"Oceania","capital":"Papeete","dish":"Poisson cru","capInfo":{"pop":"about 26,000","facts":["It sits on the north-west coast of the main island and is its busiest port.","A lively covered market sells flowers, black pearls and sarongs."],"cities":[["Punaauia",-17.63,-149.61],["Taravao",-17.73,-149.31],["Afareaitu",-17.55,-149.79]]},"flagFact":"Red, white and red bands with a gold-and-blue sun above a sailing canoe in the centre, adopted in 1984.","facts":["It includes Bora Bora and more than a hundred other islands and atolls.","The painter Paul Gauguin lived and worked here late in life.","It is a French overseas collectivity that uses the CFP franc."],"lat":-17.5516,"lon":-149.5585,"extra":true},
+    {"iso":540,"iso2":"nc","name":"New Caledonia","continent":"Oceania","capital":"Nouméa","dish":"Bougna","capInfo":{"pop":"about 95,000","facts":["A cultural centre of tall curved wooden huts stands just outside it.","A huge lagoon surrounds the main island, one of the largest in the world."],"cities":[["Païta",-22.13,166.36],["Bourail",-21.57,165.48],["Koné",-21.06,164.86],["Poindimié",-20.93,165.33]]},"flagFact":"Blue, red and green bands with a yellow disc and a carved totem, the flag of the Kanak people; it flies beside the French flag.","facts":["It holds some of the world's richest reserves of nickel.","Its barrier reef is a UNESCO World Heritage Site.","It is a French territory that has voted on independence three times."],"lat":-22.2763,"lon":166.4572,"extra":true},
+    {"iso":612,"iso2":"pn","name":"Pitcairn Islands","continent":"Oceania","capital":"Adamstown","dish":"","capInfo":{"pop":"about 40","facts":["It is the only settlement on the only inhabited island of its group.","Its residents are descendants of mutineers from a famous ship."],"cities":[]},"flagFact":"A blue flag with the Union Jack and a shield showing an anchor, a Bible and a wheelbarrow.","facts":["It has one of the smallest populations of any territory, about 40 people.","Its people descend from mutineers of HMS Bounty and their Tahitian companions.","It is the last British Overseas Territory in the Pacific."],"lat":-25.066,"lon":-130.1015,"extra":true},
+    {"iso":260,"iso2":"tf","name":"French Southern and Antarctic Lands","continent":"Antarctica","capital":"Port-aux-Français","dish":"","capInfo":{"pop":"a few dozen scientists","facts":["Its base on a windswept archipelago has no permanent residents, only scientists.","Sailors once ate a local cabbage here to prevent scurvy."],"cities":[]},"flagFact":"A blue flag with the French tricolour in the corner, white stars and a white monogram.","facts":["It is made up of scattered sub-Antarctic islands and a slice of Antarctica claimed by France.","It has no native population, only researchers and military staff on rotation.","It is administered from an island in the Indian Ocean."],"lat":-49.35,"lon":70.2167,"extra":true},
+    {"iso":654,"iso2":"sh","name":"Saint Helena, Ascension and Tristan da Cunha","continent":"Africa","capital":"Jamestown","dish":"Fishcakes","capInfo":{"pop":"about 600","facts":["It sits in a narrow valley below steep cliffs, with a 699-step ladder up the hillside.","A famous exiled emperor spent his last years on this island."],"cities":[["Longwood",-15.96,-5.68],["Half Tree Hollow",-15.93,-5.73]]},"flagFact":"A blue flag with the Union Jack and a shield showing a rocky coast with a ship and a wirebird.","facts":["It is among the most remote inhabited islands in the world, almost 2,000 km from the nearest continent.","Its first airport only opened for scheduled flights in 2017.","It is a British Overseas Territory with three widely separated parts."],"lat":-15.9244,"lon":-5.7181,"extra":true},
+    {"iso":732,"iso2":"eh","name":"Western Sahara","continent":"Africa","capital":"El Aaiún","dish":"Couscous","capInfo":{"pop":"about 220,000","facts":["It is the largest city in a vast desert territory on the Atlantic coast.","It lies at the centre of a long-running sovereignty dispute, with a UN mission present."],"cities":[["Dakhla",23.68,-15.96],["Smara",26.74,-11.67],["Boujdour",26.13,-14.48]]},"flagFact":"Black, white and green stripes with a red triangle at the pole and a red crescent and star in the centre, using the pan-Arab colours.","facts":["Most of it is administered by one neighbour, while a liberation movement claims all of it.","It is mostly desert and very sparsely populated.","The UN lists it as a non-self-governing territory awaiting decolonisation."],"lat":27.1536,"lon":-13.2033,"extra":true},
+    {"iso":239,"iso2":"gs","name":"South Georgia and the South Sandwich Islands","continent":"Antarctica","capital":"King Edward Point","dish":"","capInfo":{"pop":"a few dozen","facts":["It is a research station beside an old whaling station, with a famous explorer's grave nearby.","The only buildings are research bases and a small museum."],"cities":[]},"flagFact":"A blue flag with the Union Jack and a coat of arms held up by a fur seal and a king penguin.","facts":["The polar explorer Ernest Shackleton ended his famous rescue journey here and is buried here.","It has colonies of millions of penguins and fur seals.","Its only people are visiting scientists and officials."],"lat":-54.2833,"lon":-36.5,"extra":true},
+    {"iso":86,"iso2":"io","name":"British Indian Ocean Territory","continent":"Asia","capital":"None","capitalNote":"none (it is administered from London)","dish":"","capInfo":{"pop":"","facts":["",""],"cities":[]},"flagFact":"White and blue wavy stripes with a palm tree and a gold crown, under the Union Jack in the corner.","facts":["Its largest island hosts a joint UK-US military base.","Its original inhabitants were removed in the 1960s and 1970s, a matter of long dispute.","It is a chain of tiny coral islands south of India."],"lat":-6.3419,"lon":71.8765,"extra":true,"noCapital":true},
+    {"iso":10,"iso2":"aq","name":"Antarctica","continent":"Antarctica","capital":"None","capitalNote":"none (only research stations)","dish":"","capInfo":{"pop":"","facts":["",""],"cities":[]},"flagFact":"The unofficial flag is a white map of the continent on a light blue field, designed in 2002.","facts":["It is the coldest, windiest and driest continent.","No country owns it; a 1959 treaty reserves it for science and peace.","It has no permanent residents, only researchers who stay for months at a time."],"lat":-80.0,"lon":0.0,"extra":true,"noCapital":true},
+    {"iso":344,"iso2":"hk","name":"Hong Kong","continent":"Asia","capital":"Hong Kong","capitalNote":"none (the territory is a single city)","noCapital":true,"dish":"Dim sum","capInfo":{"pop":"about 7.5 million","facts":["Its skyline of skyscrapers, seen from a mountain peak reached by a tram, is among the world's most famous.","A giant seated Buddha statue stands on a nearby island."],"cities":[["Sha Tin",22.38,114.19],["Tuen Mun",22.39,113.98],["Sai Kung",22.38,114.27],["Tung Chung",22.29,113.94]]},"flagFact":"A red flag with a white five-petalled flower, each petal with a red star, adopted in 1997 when the territory returned to Chinese sovereignty.","facts":["It is a Special Administrative Region of China with its own currency and legal system.","It has more skyscrapers than any other city on Earth.","Its name means 'fragrant harbour' in Cantonese."],"lat":22.2783,"lon":114.1747,"extra":true},
+    {"iso":446,"iso2":"mo","name":"Macau","continent":"Asia","capital":"Macau","capitalNote":"none (the territory is a single city)","noCapital":true,"dish":"Minchi","capInfo":{"pop":"about 680,000","facts":["Its old town has Portuguese-style squares paved in black-and-white waves.","The front of a 17th-century church, with nothing behind it, is its symbol."],"cities":[["Taipa",22.155,113.56],["Coloane",22.12,113.55]]},"flagFact":"A green flag with a white lotus flower over a bridge and water, topped by an arc of five yellow stars, adopted in 1999.","facts":["It was a European colony for more than 400 years, until 1999.","It is the world's biggest gambling centre by revenue, ahead of Las Vegas.","It is a Special Administrative Region of China with its own legal system."],"lat":22.1987,"lon":113.5439,"extra":true},
+    {"iso":8261,"iso2":"gb-eng","name":"England","continent":"Europe","capital":"London","dish":"Roast beef with Yorkshire pudding","capInfo":{"pop":"about 9 million","facts":["Its river is crossed by a bridge that opens for ships, beneath twin towers.","A famous clock tower, nicknamed after its biggest bell, rings out across it."],"cities":[["Manchester",53.48,-2.24],["Birmingham",52.49,-1.89],["Bristol",51.45,-2.59],["Newcastle",54.98,-1.62]]},"flagFact":"A red cross on a white field, the cross of St George, in use since the Crusades; it is also part of the Union Jack.","facts":["It is the largest of the four nations of the United Kingdom.","Football, rugby and cricket were all first given their modern rules here.","Its patron saint is a dragon-slaying soldier."],"lat":51.5074,"lon":-0.1278,"extra":true},
+    {"iso":8262,"iso2":"gb-sct","name":"Scotland","continent":"Europe","capital":"Edinburgh","dish":"Haggis","capInfo":{"pop":"about 530,000","facts":["A medieval castle stands on an extinct volcano above its old town.","It hosts the world's largest arts festival every August."],"cities":[["Glasgow",55.86,-4.25],["Aberdeen",57.15,-2.09],["Dundee",56.46,-2.97],["Inverness",57.48,-4.22]]},"flagFact":"A white diagonal cross on a blue field, the saltire of St Andrew, one of the oldest national flags in the world.","facts":["Its national animal is the unicorn.","It has hundreds of lochs, and one is said to hide a famous monster.","Golf was invented here, and the oldest course in the world is here."],"lat":55.9533,"lon":-3.1883,"extra":true},
+    {"iso":8263,"iso2":"gb-wls","name":"Wales","continent":"Europe","capital":"Cardiff","dish":"Cawl","capInfo":{"pop":"about 370,000","facts":["Its castle, with a Norman keep, stands in the middle of the city's shopping streets.","A large stadium in the city centre hosts major rugby matches."],"cities":[["Swansea",51.62,-3.94],["Wrexham",53.05,-2.99],["Aberystwyth",52.41,-4.08],["Bangor",53.23,-4.13]]},"flagFact":"A red dragon on a green and white field, one of the oldest flags; it is the only part of the UK whose flag does not appear in the Union Jack.","facts":["It is said to have more castles per square mile than any other country.","Its language is one of the oldest in Europe and is spoken by roughly a fifth of people.","One village has a place name of 58 letters."],"lat":51.4816,"lon":-3.1791,"extra":true}
+  ];
+  const STANDARD_COUNT = COUNTRIES.length;   // the 197 countries
+  let TOTAL = STANDARD_COUNT;                // size of the flag set being played
+  let extrasOn = false;
   document.getElementById("score-value").textContent = "0 / " + TOTAL;
 
   const byIso = new Map(COUNTRIES.map(c => [c.iso, c]));
@@ -1222,7 +1283,7 @@
      with no land neighbors in our list simply have an empty array.
   */
   const BORDERS = {
-    12:[504,788,434,562,466,478], 24:[516,894,180,178], 204:[768,854,562,566], 72:[516,894,716,710],
+    12:[504,788,434,562,466,478,732], 24:[516,894,180,178], 204:[768,854,562,566], 72:[516,894,716,710],
     854:[466,562,204,768,288,384], 108:[646,834,180], 132:[], 120:[566,148,140,178,266,226],
     140:[148,729,728,180,178,120], 148:[434,729,140,120,566,562], 174:[], 178:[266,120,140,180,24],
     180:[178,140,728,800,646,108,834,894,24], 262:[232,231,706], 818:[434,729,376,275],
@@ -1230,7 +1291,7 @@
     266:[226,120,178], 270:[686], 288:[384,854,768], 324:[624,686,466,384,430,694],
     624:[686,324], 384:[430,324,466,854,288], 404:[231,706,834,800,728], 426:[710],
     430:[694,324,384], 434:[788,12,562,148,729,818], 450:[], 454:[834,508,894],
-    466:[12,562,854,384,324,686,478], 478:[12,466,686], 480:[], 504:[12], 508:[834,454,894,716,710,748],
+    466:[12,562,854,384,324,686,478], 478:[12,466,686,732], 480:[], 504:[12,732], 508:[834,454,894,716,710,748],
     516:[24,894,72,710], 562:[12,434,148,566,204,854,466], 566:[204,562,148,120], 646:[800,834,108,180],
     678:[], 686:[478,466,324,624,270], 690:[], 694:[324,430], 706:[262,231,404],
     710:[516,72,716,508,748,426], 728:[729,231,404,800,180,140], 729:[818,434,148,140,728,231,232],
@@ -1238,7 +1299,7 @@
     894:[180,834,454,508,716,72,516,24], 716:[894,508,710,72],
 
     4:[364,795,860,762,586,156], 51:[268,31,364,792], 31:[643,268,51,364,792], 48:[],
-    50:[356,104], 64:[156,356], 96:[458], 116:[764,418,704], 156:[4,64,356,398,417,418,496,104,524,408,586,643,762,704],
+    50:[356,104], 64:[156,356], 96:[458], 116:[764,418,704], 156:[4,64,356,398,417,418,496,104,524,408,586,643,762,704,344,446],
     268:[643,792,51,31], 356:[586,156,524,64,50,104], 360:[458,598,626], 364:[368,792,51,31,795,4,586],
     368:[364,792,760,400,682,414], 376:[818,400,422,760,275], 392:[], 400:[376,275,760,368,682],
     398:[643,156,417,860,795], 414:[368,682], 417:[398,156,762,860], 418:[156,704,116,764,104],
@@ -1250,14 +1311,14 @@
 
     8:[499,807,300,383], 20:[250,724], 40:[276,203,703,348,705,380,756,438], 112:[643,804,616,440,428],
     56:[250,528,276,442], 70:[191,688,499], 100:[642,688,807,300,792], 191:[705,348,688,70,499],
-    196:[], 383:[8,807,499,688], 203:[276,616,703,40], 208:[276], 233:[643,428], 246:[752,578,643],
+    196:[], 383:[8,807,499,688], 292:[724], 344:[156], 446:[156], 732:[504,12,478], 8261:[8262,8263], 8262:[8261], 8263:[8261], 203:[276,616,703,40], 208:[276], 233:[643,428], 246:[752,578,643],
     250:[56,442,276,756,380,492,724,20], 276:[208,616,203,40,756,250,442,56,528], 300:[8,807,100,792],
     348:[40,703,804,642,688,191,705], 352:[], 372:[826], 380:[250,756,40,705,674,336],
     428:[233,643,112,440], 438:[756,40], 440:[428,112,616,643], 442:[56,250,276], 470:[],
     498:[642,804], 492:[250], 499:[191,70,688,8,383], 528:[276,56], 807:[688,100,300,8,383],
     578:[752,246,643], 616:[276,203,703,804,112,440,643], 620:[724], 642:[348,804,498,100,688],
     643:[578,246,233,428,440,616,112,804,268,31,398,156,496,408], 674:[380], 688:[348,642,100,807,499,70,191,383],
-    703:[203,616,804,348,40], 705:[380,40,348,191], 724:[250,20,620], 752:[578,246], 756:[250,276,40,438,380],
+    703:[203,616,804,348,40], 705:[380,40,348,191], 724:[250,20,620,292], 752:[578,246], 756:[250,276,40,438,380],
     804:[643,112,616,703,348,642,498], 826:[372],
 
     28:[], 44:[], 52:[], 84:[484,320], 124:[840], 188:[558,591], 192:[], 212:[], 214:[332],
@@ -1302,7 +1363,14 @@
   }
 
   /* ============ EMOJI FLAG HELPER ============ */
+  // England, Scotland and Wales use the 'subdivision' flag emoji rather than a two-letter country flag.
+  const SPECIAL_FLAGS = {
+    "gb-eng": "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",
+    "gb-sct": "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}",
+    "gb-wls": "\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}"
+  };
   function emojiFlag(iso2){
+    if (SPECIAL_FLAGS[iso2]) return SPECIAL_FLAGS[iso2];
     const codePoints = iso2.toUpperCase().split("").map(ch => 0x1F1E6 + (ch.charCodeAt(0) - 65));
     return String.fromCodePoint.apply(null, codePoints);
   }
@@ -1360,7 +1428,7 @@
 
   const MODE_NOTES = {
     classic: "Wrong guesses light up in a heat-map colour. 1st miss reveals the continent and a fun fact; 2nd miss reveals the capital and national dish.",
-    capital: "Name the flag, then find its capital in 3 tries (1st miss: a fact and its population; 2nd miss: where it is). Capitals stay hidden while you guess flags, and a country only counts when both are right."
+    capital: "Name the flag, then find its capital in 3 tries (1st miss: a fact and its population; 2nd miss: where it is). Capitals stay hidden while you guess flags, and a country only counts when both are right. Places with no capital (city-states like Singapore) are skipped in this mode."
   };
   function setGameMode(mode){
     gameMode = mode === "capital" ? "capital" : "classic";
@@ -1456,7 +1524,9 @@
   }
 
   // Entries saved before capital mode existed have no mode/time: they count as classic.
-  const entryMode = (e) => (e && e.mode === "capital") ? "capital" : "classic";
+  const BOARD_MODES = ["classic", "capital", "classic+", "capital+"];   // "+" = played with the territories switched on
+  const BOARD_LABELS = { "classic": "Classic", "capital": "Capital mode", "classic+": "Classic + territories", "capital+": "Capital mode + territories" };
+  const entryMode = (e) => (e && BOARD_MODES.indexOf(e.mode) >= 0) ? e.mode : "classic";
   const timeOf = (e) => (e && typeof e.time === "number") ? e.time : Infinity;
   // Higher score first; on equal scores the faster time wins.
   const rankSort = (a, b) => (b.score - a.score) || (timeOf(a) - timeOf(b)) || ((a.ts || 0) - (b.ts || 0));
@@ -1477,7 +1547,7 @@
     const list = loadLocalLeaderboard();
     list.push(entry);
     const keep = [];
-    ["classic", "capital"].forEach((m) => {
+    BOARD_MODES.forEach((m) => {
       list.filter((e) => entryMode(e) === m).sort(rankSort).slice(0, 10).forEach((e) => keep.push(e));
     });
     try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(keep)); } catch (e) { /* ignore */ }
@@ -1526,7 +1596,7 @@
   function renderLeaderboard(all, justAddedEntry, mode){
     leaderboardView = mode;
     setLeaderboardTabActive(mode);
-    document.getElementById("leaderboard-title").textContent = "🏆 Top 10 — " + (mode === "capital" ? "Capital mode" : "Classic");
+    document.getElementById("leaderboard-title").textContent = "🏆 Top 10 — " + (BOARD_LABELS[mode] || "Classic");
     const listEl = document.getElementById("leaderboard-list");
     listEl.innerHTML = "";
     const top10 = all.filter((e) => entryMode(e) === mode).sort(rankSort).slice(0, 10);
@@ -1596,7 +1666,7 @@
   }
 
   function refillDeckIfNeeded(){
-    if (deck.length === 0) deck = shuffled(COUNTRIES);
+    if (deck.length === 0) deck = shuffled(deckSource());
   }
 
   function resetAttemptDots(){
@@ -2299,6 +2369,8 @@
     132, 174, 480, 678, 690,
     // Caribbean / North America - small islands
     28, 44, 52, 212, 308, 659, 662, 670, 780,
+    // optional extra flags: tiny islands and city-territories
+    660, 533, 60, 92, 136, 531, 500, 534, 796, 850, 316, 580, 16, 184, 570, 772, 574, 162, 166, 612, 292, 446, 344, 831, 832, 833, 248, 234, 654, 239, 86, 260,
     // Europe - microstates
     20, 438, 442, 470, 492, 674, 336,
     // Asia / Middle East - small
@@ -2338,6 +2410,33 @@
     fitMapHeight();
     refitMap();
     refitGlobe();
+  }
+
+  /* ---- Optional extra flags (territories, dependencies, UK nations) ---- */
+  const EXTRAS_KEY = "louisesflaggame_extras_v1";
+  const extrasToggle = document.getElementById("extras-toggle");
+  try { extrasToggle.checked = localStorage.getItem(EXTRAS_KEY) === "1"; } catch (e) { /* ignore */ }
+  extrasToggle.addEventListener("change", () => { try { localStorage.setItem(EXTRAS_KEY, extrasToggle.checked ? "1" : "0"); } catch (e) { /* ignore */ } });
+  document.getElementById("extras-count").textContent = "+" + EXTRA_FLAGS.length + " more flags: Hong Kong, Puerto Rico, Greenland, Scotland…";
+  const countLabel = () => extrasOn ? COUNTRIES.length + " flags" : STANDARD_COUNT + " countries";
+  const boardMode = () => gameMode + (extrasOn ? "+" : "");
+  // flags that can be asked in the current mode (places with no capital are skipped in Capital mode)
+  function deckSource(){ return COUNTRIES.filter((c) => !(gameMode === "capital" && c.noCapital)); }
+  function applyFlagSet(on){
+    on = !!on;
+    if (on === extrasOn) return;
+    extrasOn = on;
+    COUNTRIES.length = STANDARD_COUNT;
+    if (on) EXTRA_FLAGS.forEach((c) => COUNTRIES.push(c));
+    byIso.clear(); COUNTRIES.forEach((c) => byIso.set(c.iso, c));
+    buildCapitalIndexes();
+    buildCapitalBrowseList();
+    const fc = document.getElementById("footer-count"); if (fc) fc.textContent = countLabel();
+    if (geoData){
+      buildMap();                                   // re-matches every map shape to the new flag set and redraws
+      svg.call(zoomBehavior.transform, d3.zoomIdentity);
+      if (globeBuilt){ globeSvg.selectAll("*").remove(); globeBuilt = false; if (currentViewMode === "globe") buildGlobe(); }
+    }
   }
 
   let resizeTimer = null;
@@ -2402,7 +2501,7 @@
     "tier-moderate": "Moderate (2,000–5,000 km)",
     "tier-far": "Far (5,000–9,000 km)",
     "tier-veryfar": "Very far (>9,000 km)",
-    "tier-unknown": "Not one of the 197 countries"
+    "tier-unknown": "Not one of the flags in the game"
   };
   let interestSquareSel = null;
 
@@ -2490,7 +2589,9 @@
     const typedName = (playerNameInput.value || "").trim();
     playerName = typedName.length > 0 ? typedName.slice(0, 20) : "Anonymous";
     streak = 0;
-    deck = shuffled(COUNTRIES);
+    applyFlagSet(extrasToggle && extrasToggle.checked);
+    deck = shuffled(deckSource());
+    TOTAL = deck.length;
     scoreValue.textContent = "0 / " + TOTAL;
     stopwatch.reset();
     hideCapitalChallenge();
@@ -2727,8 +2828,8 @@
       const territoryLabel = TERRITORIES[clickedIso];
       highlightIso(clickedIso, "tier-unknown");
       proximityTag.textContent = territoryLabel
-        ? territoryLabel + " isn't one of the 197 countries in this game."
-        : "That's not one of the 197 countries in this game.";
+        ? territoryLabel + " isn't one of the " + countLabel() + " in this game."
+        : "That's not one of the " + countLabel() + " in this game.";
       proximityTag.className = "proximity-tag show tier-unknown";
     }
 
@@ -2743,8 +2844,9 @@
       attempt = 3;
       // In capital mode the capital must stay hidden - it is the next question.
       hintPieces.push(gameMode === "capital"
-        ? "<strong>National dish:</strong> " + target.dish
-        : "<strong>" + capitalsHeading(target) + ":</strong> " + capitalsLabel(target, true) + "<br><strong>National dish:</strong> " + target.dish);
+        ? dishHtml(target)
+        : "<strong>" + capitalsHeading(target) + ":</strong> " + capitalText(target) + (target.dish ? "<br>" + dishHtml(target) : ""));
+      if (!hintPieces[hintPieces.length - 1]) hintPieces.pop();
       hintBox.classList.add("show");
       hintBox.innerHTML = hintPieces.join('<hr style="margin:8px 0; border:none; border-top:1px solid rgba(0,0,0,0.15);">');
       instructions.textContent = "One more try. Attempt 3 of 3.";
@@ -2793,6 +2895,16 @@
     "Ulaanbaatar": ["Ulan Bator"],
     "Kyiv": ["Kiev"],
     "Pristina": ["Prishtina", "Priština", "Prishtinë", "Pristine"],
+    "El Aaiún": ["Laayoune", "Laâyoune", "El Aaiun", "Aaiún", "Layoune"],
+    "Brades": ["Plymouth", "Little Bay"],
+    "Tórshavn": ["Torshavn", "Thorshavn"],
+    "Hagåtña": ["Hagatna", "Agana"],
+    "Nouméa": ["Noumea"],
+    "Nuuk": ["Godthab", "Godthåb"],
+    "Mariehamn": ["Maarianhamina"],
+    "Saint Helier": ["St Helier"],
+    "St Peter Port": ["Saint Peter Port"],
+    "Road Town": ["Roadtown"],
     "Astana": ["Nur-Sultan"],
     "Luxembourg City": ["Luxembourg"],
     "Djibouti City": ["Djibouti"],
@@ -2820,6 +2932,7 @@
   // Every capital of a country. Most have one; a few have several, each
   // with its own role (executive, legislative, judicial...).
   function capitalsOf(country){
+    if (country.noCapital) return []; // e.g. Antarctica, Tokelau
     const ci = country.capInfo || {};
     const list = [{ name: country.capital, lat: country.lat, lon: country.lon, role: ci.role || "", pop: ci.pop, facts: ci.facts }];
     (ci.others || []).forEach((o) => list.push({ name: o.name, lat: o.lat, lon: o.lon, role: o.role || "", pop: o.pop, facts: o.facts }));
@@ -2832,13 +2945,23 @@
     return joinList(capitalsOf(country).map((c) => (withRoles && c.role) ? c.name + " (" + c.role + ")" : c.name));
   }
   const capitalsHeading = (country) => capitalsOf(country).length > 1 ? "Capitals" : "Capital";
+  // a few extra flags have no capital and/or no famous dish: those lines are simply left out / worded differently
+  const capitalText = (c) => capitalsOf(c).length ? capitalsLabel(c, true) : (c.capitalNote || "none");
+  const dishName = (c) => (c.extra && c.iso < 8000) ? "Local dish" : "National dish";
+  const dishHtml = (c) => c.dish ? "<strong>" + dishName(c) + ":</strong> " + c.dish : "";
+  const dishPlain = (c) => c.dish ? dishName(c) + ": " + c.dish : "";
 
-  const ALL_CAPITALS = Array.from(new Set([].concat.apply([], COUNTRIES.map((c) => capitalsOf(c).map((x) => x.name))))).sort((a, b) => a.localeCompare(b));
+  let ALL_CAPITALS = [];
   // normalised capital name (or alias) -> countries that own it
   const CAPITAL_OWNERS = {};
-  COUNTRIES.forEach((c) => capitalsOf(c).forEach((cap) => keysFor(cap.name).forEach((k) => {
-    (CAPITAL_OWNERS[k] = CAPITAL_OWNERS[k] || []).push(c);
-  })));
+  function buildCapitalIndexes(){
+    ALL_CAPITALS = Array.from(new Set([].concat.apply([], COUNTRIES.map((c) => capitalsOf(c).map((x) => x.name))))).sort((a, b) => a.localeCompare(b));
+    Object.keys(CAPITAL_OWNERS).forEach((k) => { delete CAPITAL_OWNERS[k]; });
+    COUNTRIES.forEach((c) => capitalsOf(c).forEach((cap) => keysFor(cap.name).forEach((k) => {
+      (CAPITAL_OWNERS[k] = CAPITAL_OWNERS[k] || []).push(c);
+    })));
+  }
+  buildCapitalIndexes();
 
   const capitalOverlay = document.getElementById("capital-overlay");
   const capMapSvg = d3.select("#capital-map");
@@ -3335,13 +3458,17 @@
   document.getElementById("cap-confirm-yes").addEventListener("click", lockInPending);
   document.getElementById("cap-confirm-no").addEventListener("click", hideCapConfirm);
   document.addEventListener("click", (e) => { if (!e.target.closest("#capital-overlay .search-wrap")) hideCapDropdown(); });
-  ALL_CAPITALS.forEach((n) => {
-    const item = document.createElement("div");
-    item.className = "browser-item";
-    item.textContent = n;
-    item.addEventListener("click", () => pickCapital(n, { fromList: true }));
-    capBrowseList.appendChild(item);
-  });
+  function buildCapitalBrowseList(){
+    capBrowseList.innerHTML = "";
+    ALL_CAPITALS.forEach((n) => {
+      const item = document.createElement("div");
+      item.className = "browser-item";
+      item.textContent = n;
+      item.addEventListener("click", () => pickCapital(n, { fromList: true }));
+      capBrowseList.appendChild(item);
+    });
+  }
+  buildCapitalBrowseList();
 
   /* ============ CORRECT-GUESS / INFO POPUP ============
      Shown after every fully-correct country so the player can review it
@@ -3387,8 +3514,7 @@
         "<strong>Remember the flag:</strong> " + c.flagFact + "<br>" +
         "<strong>Continent:</strong> " + c.continent + "<br>" +
         "<strong>Fact:</strong> " + c._chosenFact + "<br>" +
-        "<strong>" + capitalsHeading(c) + ":</strong> " + esc(capitalsLabel(c, true)) + "<br>" +
-        "<strong>National dish:</strong> " + c.dish;
+        "<strong>" + capitalsHeading(c) + ":</strong> " + esc(capitalText(c)) + (c.dish ? "<br>" + dishHtml(c) : "");
     } else {
       box.innerHTML = capitalTabHtml(c);
     }
@@ -3441,8 +3567,8 @@
     const summaryHtml =
       '<div class="lost-emoji">' + emojiFlag(target.iso2) + '</div>' +
       '<div class="lost-name"><strong>' + target.name + '</strong>Continent: ' + target.continent +
-      '<br>' + capitalsHeading(target) + ': ' + esc(capitalsLabel(target, true)) +
-      '<br>National dish: ' + target.dish + '<br>Fact: ' + target._chosenFact + '</div>';
+      '<br>' + capitalsHeading(target) + ': ' + esc(capitalText(target)) +
+      (target.dish ? '<br>' + dishPlain(target) : '') + '<br>Fact: ' + target._chosenFact + '</div>';
 
     document.getElementById("end-unit").textContent = capitalMode
       ? "countries in a row, flag and capital both right. Want to beat it?"
@@ -3470,9 +3596,9 @@
     endOverlay.classList.remove("hidden");
     endOverlay.scrollTop = 0;
 
-    const { all, entry } = await saveScoreToLeaderboard(playerName, streak, timeMs, gameMode);
+    const { all, entry } = await saveScoreToLeaderboard(playerName, streak, timeMs, boardMode());
     lastBoard = { all: all, entry: entry };
-    renderLeaderboard(all, entry, gameMode);
+    renderLeaderboard(all, entry, boardMode());
   }
 
   document.getElementById("start-btn").addEventListener("click", startGame);
